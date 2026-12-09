@@ -839,13 +839,39 @@ export default function Home() {
                         </div>
                     </div>
 
-                    <div className="featured-cards-grid" ref={campaignsTrackRef}>
-                        {campaignList.map((campaign) => (
-                            <CampaignCard
-                                key={campaign._id || campaign.id || campaign.title}
-                                campaign={campaign}
-                            />
-                        ))}
+                    <div className="featured-cards-track-wrap">
+                        <button
+                            type="button"
+                            className="campaigns-nav-circle campaigns-nav-overlay campaigns-nav-overlay--left"
+                            onClick={() => scrollCampaigns("prev")}
+                            aria-label="Previous campaigns"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12" />
+                                <polyline points="12 19 5 12 12 5" />
+                            </svg>
+                        </button>
+
+                        <div className="featured-cards-grid" ref={campaignsTrackRef}>
+                            {campaignList.map((campaign) => (
+                                <CampaignCard
+                                    key={campaign._id || campaign.id || campaign.title}
+                                    campaign={campaign}
+                                />
+                            ))}
+                        </div>
+
+                        <button
+                            type="button"
+                            className="campaigns-nav-circle campaigns-nav-overlay campaigns-nav-overlay--right"
+                            onClick={() => scrollCampaigns("next")}
+                            aria-label="Next campaigns"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                                <polyline points="12 5 19 12 12 19" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </section>
