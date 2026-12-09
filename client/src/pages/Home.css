@@ -2462,6 +2462,7 @@
         max-width: 480px;
         margin: 0 auto;
         width: 100%;
+        order: -1; /* image card appears above text on mobile */
     }
 }
 
