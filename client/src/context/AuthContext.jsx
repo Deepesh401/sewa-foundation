@@ -131,7 +131,7 @@ export function AuthProvider({ children }) {
 
     const sendOtp = async (email, mode = "login") => {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 15000); // 15s max
+        const timeout = setTimeout(() => controller.abort(), 30000); // 30s max
         try {
             const res = await fetch(`${API}/auth/send-otp`, {
                 method: "POST",

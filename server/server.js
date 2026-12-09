@@ -1,7 +1,9 @@
 
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 require("dotenv").config();
+require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
 
 const connectDB = require("./config/db");
 
@@ -64,6 +66,17 @@ const startServer = async () => {
 
         app.listen(PORT, "0.0.0.0", () => {
             console.log(`Server running on http://0.0.0.0:${PORT}`);
+
+            // Self-ping every 10 minutes to prevent Railway cold starts
+            const SELF_URL = process.env.RAILWAY_PUBLIC_DOMAIN
+                ? `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
+                : `http://localhost:${PORT}`;
+
+            setInterval(() => {
+                fetch(`${SELF_URL}/`)
+                    .then(() => console.log("[Keep-alive] ping sent"))
+                    .catch(() => {});
+            }, 10 * 60 * 1000); // every 10 minutes
         });
     } catch (error) {
         console.error("Failed to start server:", error.message);

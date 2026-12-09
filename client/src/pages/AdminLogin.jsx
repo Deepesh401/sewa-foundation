@@ -53,7 +53,7 @@ export default function AdminLogin() {
         const enteredEmail = email.trim().toLowerCase();
 
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 15000);
+        const timeout = setTimeout(() => controller.abort(), 30000);
 
         try {
             const res = await fetch(`${BASE_URL}/admin/send-otp`, {
