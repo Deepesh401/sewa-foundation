@@ -316,6 +316,11 @@
     display: none;
 }
 
+.mobile-login-btn,
+.mobile-user-section {
+    display: none;
+}
+
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 1100px) {
     .site-nav-links {

@@ -2359,6 +2359,30 @@
     backdrop-filter: blur(4px);
 }
 
+/* External link FAB on campaign card image */
+.cs-card-fab {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #f5a623;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(245, 166, 35, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    z-index: 2;
+}
+
+.cs-card-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(245, 166, 35, 0.6);
+}
+
 .cs-card-body {
     padding: 20px 24px 24px;
     display: flex;
