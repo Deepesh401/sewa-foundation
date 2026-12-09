@@ -403,7 +403,7 @@ function CampaignShowcase({ campaigns = [] }) {
                         <Link to={campaignLink} className="cs-btn-primary">
                             Donate Now →
                         </Link>
-                        <Link to={campaignLink} className="cs-btn-outline">
+                        <Link to="/campaigns" className="cs-btn-outline">
                             View Campaign ◎
                         </Link>
                     </div>
