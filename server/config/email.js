@@ -49,6 +49,9 @@ const getTransporter = () => {
         port: parseInt(process.env.SMTP_PORT, 10) || 465,
         secure: String(process.env.SMTP_SECURE) !== "false",
         auth: { user, pass },
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 20000,
     });
 };
 
