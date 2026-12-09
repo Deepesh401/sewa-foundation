@@ -40,16 +40,29 @@ function buildEmailLayout({ bodyHtml, footerNote }) {
     `;
 }
 
+// Single persistent transporter — created once, reused for all emails.
+// pool:true keeps up to 5 TCP connections open to Gmail so there's no
+// per-email TLS handshake delay.
+let _transporter = null;
+
 const getTransporter = () => {
+    if (_transporter) return _transporter;
+
     const user = (process.env.SMTP_USER || "").trim();
     const pass = (process.env.SMTP_PASS || "").replace(/\s+/g, "");
 
-    return nodemailer.createTransport({
+    _transporter = nodemailer.createTransport({
+        pool: true,          // keep connections alive
+        maxConnections: 5,   // up to 5 parallel sends
+        maxMessages: 100,    // recycle connection after 100 messages
         host: "smtp.gmail.com",
         port: 465,
         secure: true,
         auth: { user, pass },
+        tls: { rejectUnauthorized: true },
     });
+
+    return _transporter;
 };
 
 async function sendEmail({ to, subject, text, html, attachments = [] }) {

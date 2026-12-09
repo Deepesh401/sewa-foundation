@@ -54,12 +54,19 @@ exports.adminSendOtp = async (req, res) => {
         await Otp.deleteMany({ email: targetEmail, purpose });
         await Otp.create({ email: targetEmail, otp, purpose });
 
-        await sendOtpEmail(targetEmail, otp, recipientLabel);
-
-        return res.json({
+        // Respond immediately — don't make the user wait for the email to send.
+        res.json({
             success: true,
             message: `Verification code sent to ${targetEmail}. Please check your inbox.`,
-            debugOtp: process.env.NODE_ENV !== "production" ? otp : undefined,
+        });
+
+        // Send email in the background after responding.
+        sendOtpEmail(targetEmail, otp, recipientLabel).then((result) => {
+            if (!result?.success) {
+                console.error(`[OTP] ❌ Background email failed for ${targetEmail}:`, result?.error);
+            }
+        }).catch((err) => {
+            console.error(`[OTP] ❌ Background email error for ${targetEmail}:`, err.message);
         });
     } catch (err) {
         console.error("Admin send OTP error:", err.message);
@@ -79,7 +86,7 @@ exports.adminVerifyOtp = async (req, res) => {
         const cleanOtp = otp.toString().trim();
         const roleMode = role || "super_admin";
         const purpose = roleMode === "super_admin" ? "super_admin_auth" : "admin_auth";
-        const lookupEmail = (roleMode === "super_admin" && cleanEmail === "admin") ? MASTER_EMAIL : cleanEmail;
+        const lookupEmail = (roleMode === "super_admin" && cleanEmail === "admin") ? SMTP_USER : cleanEmail;
 
         const record = await Otp.findOne({ email: lookupEmail, otp: cleanOtp, purpose });
         if (!record) {

@@ -11,23 +11,53 @@ const signToken = (id) =>
 // POST /api/auth/send-otp (User/Donor Email OTP)
 const sendUserOtp = async (req, res) => {
     try {
-        const { email } = req.body;
+        const { email, mode = "login" } = req.body;
         if (!email || !email.trim()) {
             return res.status(400).json({ success: false, message: "Email is required." });
         }
 
         const cleanEmail = email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({ success: false, message: "Please enter a valid email address." });
+        }
+
+        const existingUser = await User.findOne({ email: cleanEmail });
+        if (mode === "signup") {
+            if (existingUser) {
+                return res.status(409).json({
+                    success: false,
+                    message: "An account with this email already exists. Please Login instead.",
+                });
+            }
+        } else if (!existingUser) {
+            return res.status(404).json({
+                success: false,
+                message: "No account found with this email. Please Sign Up first.",
+            });
+        }
+
         const otp = Math.floor(100000 + Math.random() * 900000).toString();
 
         await Otp.deleteMany({ email: cleanEmail, purpose: "user_auth" });
         await Otp.create({ email: cleanEmail, otp, purpose: "user_auth" });
 
-        await sendOtpEmail(cleanEmail, otp, "Your OTP");
-
-        return res.json({
+        // Respond immediately — don't make the user wait for the email to send.
+        res.json({
             success: true,
             message: `Verification code sent to ${cleanEmail}. Please check your inbox.`,
-            debugOtp: process.env.NODE_ENV !== "production" ? otp : undefined,
+        });
+
+        // Send email in the background after responding.
+        sendOtpEmail(
+            cleanEmail,
+            otp,
+            mode === "signup" ? "Verify Your Email" : "Your Login OTP"
+        ).then((result) => {
+            if (!result?.success) {
+                console.error(`[OTP] ❌ Background email failed for ${cleanEmail}:`, result?.error);
+            }
+        }).catch((err) => {
+            console.error(`[OTP] ❌ Background email error for ${cleanEmail}:`, err.message);
         });
     } catch (err) {
         console.error("Send user OTP error:", err.message);
@@ -38,7 +68,7 @@ const sendUserOtp = async (req, res) => {
 // POST /api/auth/verify-otp (User/Donor Email OTP Verification)
 const verifyUserOtp = async (req, res) => {
     try {
-        const { email, otp, name } = req.body;
+        const { email, otp, name, mode = "login" } = req.body;
         if (!email || !otp) {
             return res.status(400).json({ success: false, message: "Email and verification code are required." });
         }
@@ -51,15 +81,21 @@ const verifyUserOtp = async (req, res) => {
             return res.status(400).json({ success: false, message: "Invalid or expired verification code." });
         }
 
-        await Otp.deleteMany({ email: cleanEmail, purpose: "user_auth" });
-
         let user = await User.findOne({ email: cleanEmail });
         if (!user) {
+            if (mode !== "signup") {
+                return res.status(404).json({
+                    success: false,
+                    message: "No account found with this email. Please Sign Up first.",
+                });
+            }
             const defaultName = (name && name.trim()) || cleanEmail.split("@")[0] || "Donor";
             const randomPass = Math.random().toString(36).slice(-8) + "1A!";
             const hashed = bcrypt.hashSync(randomPass, 10);
             user = await User.create({ name: defaultName, email: cleanEmail, password: hashed });
         }
+
+        await Otp.deleteMany({ email: cleanEmail, purpose: "user_auth" });
 
         const token = signToken(user._id);
 
@@ -86,14 +122,15 @@ const register = async (req, res) => {
         if (password.length < 6)
             return res.status(400).json({ success: false, message: "Password must be at least 6 characters." });
 
-        const existing = await User.findOne({ email });
+        const cleanEmail = email.trim().toLowerCase();
+        const existing = await User.findOne({ email: cleanEmail });
         if (existing)
             return res.status(400).json({ success: false, message: "Email already registered. Please login." });
 
         // Hash password here — no pre-save hook
         const hashed = bcrypt.hashSync(password, 10);
 
-        const user = await User.create({ name, email, password: hashed });
+        const user = await User.create({ name: name.trim(), email: cleanEmail, password: hashed });
         const token = signToken(user._id);
 
         return res.status(201).json({
@@ -115,7 +152,8 @@ const login = async (req, res) => {
         if (!email || !password)
             return res.status(400).json({ success: false, message: "Email and password are required." });
 
-        const user = await User.findOne({ email });
+        const cleanEmail = email.trim().toLowerCase();
+        const user = await User.findOne({ email: cleanEmail });
         if (!user)
             return res.status(401).json({ success: false, message: "Invalid email or password." });
 
