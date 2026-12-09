@@ -396,6 +396,90 @@
         margin-top: 16px;
     }
 
+    .mobile-login-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        background: #ffffff;
+        color: #15803d;
+        border: 2px solid #15803d;
+        padding: 13px;
+        border-radius: 999px;
+        font-size: 15px;
+        font-weight: 700;
+        margin-top: 10px;
+        cursor: pointer;
+    }
+
+    .mobile-user-section {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #f0f0f0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .mobile-user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .mobile-user-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #15803d;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .mobile-user-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: #111;
+    }
+
+    .mobile-user-email {
+        font-size: 12px;
+        color: #666;
+    }
+
+    .mobile-account-link {
+        display: block;
+        text-align: center;
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1.5px solid #86efac;
+        padding: 11px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .mobile-signout-btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+        background: #fff0f0;
+        color: #dc2626;
+        border: 1.5px solid #fca5a5;
+        padding: 11px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
     .navbar-donate-pill-btn {
         display: none;
     }

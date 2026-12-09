@@ -117,6 +117,36 @@ export default function Navbar() {
                     <Link to="/campaigns" className="mobile-donate-btn" onClick={closeMobile}>
                         Donate Now ♥
                     </Link>
+
+                    {/* Mobile-only login / account */}
+                    {user ? (
+                        <div className="mobile-user-section">
+                            <div className="mobile-user-info">
+                                <span className="mobile-user-avatar">{user.name.charAt(0).toUpperCase()}</span>
+                                <div>
+                                    <div className="mobile-user-name">{user.name}</div>
+                                    <div className="mobile-user-email">{user.email}</div>
+                                </div>
+                            </div>
+                            <Link to="/my-donations" className="mobile-account-link" onClick={closeMobile}>
+                                My Donations
+                            </Link>
+                            <button className="mobile-signout-btn" onClick={() => { logout(); closeMobile(); }}>
+                                Sign Out
+                            </button>
+                        </div>
+                    ) : (
+                        <button
+                            className="mobile-login-btn"
+                            onClick={() => { setAuthOpen(true); closeMobile(); }}
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            Login / Sign Up
+                        </button>
+                    )}
                 </nav>
 
                 {/* ── Right Actions ────────────────────────── */}
