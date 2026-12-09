@@ -56,10 +56,10 @@ const getTransporter = () => {
         maxConnections: 5,   // up to 5 parallel sends
         maxMessages: 100,    // recycle connection after 100 messages
         host: "smtp.gmail.com",
-        port: 465,
-        secure: true,
+        port: 587,           // 587 STARTTLS — works on Railway (465 is often blocked)
+        secure: false,       // false = STARTTLS upgrade after connect
         auth: { user, pass },
-        tls: { rejectUnauthorized: true },
+        tls: { rejectUnauthorized: false },
     });
 
     return _transporter;
@@ -69,17 +69,25 @@ async function sendEmail({ to, subject, text, html, attachments = [] }) {
     const transporter = getTransporter();
     const fromEmail = (process.env.SMTP_USER || "").trim();
 
-    const info = await transporter.sendMail({
-        from: `"Sewaam Foundation" <${fromEmail}>`,
-        to,
-        subject,
-        text,
-        html,
-        attachments,
-    });
+    console.log(`[Email] 📤 Sending to ${to} via ${fromEmail}...`);
 
-    console.log(`[Email] ✅ Sent to ${to} | MessageId: ${info.messageId}`);
-    return { success: true, provider: "gmail", messageId: info.messageId };
+    try {
+        const info = await transporter.sendMail({
+            from: `"Sewaam Foundation" <${fromEmail}>`,
+            to,
+            subject,
+            text,
+            html,
+            attachments,
+        });
+
+        console.log(`[Email] ✅ Sent to ${to} | MessageId: ${info.messageId}`);
+        return { success: true, provider: "gmail", messageId: info.messageId };
+    } catch (err) {
+        console.error(`[Email] ❌ SMTP Error:`, err.message);
+        console.error(`[Email] ❌ Code: ${err.code} | Response: ${err.response}`);
+        throw err;
+    }
 }
 
 /**
