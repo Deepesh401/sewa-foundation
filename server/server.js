@@ -49,12 +49,28 @@ app.use("/api/admin",            adminRoutes);
 app.use("/api/banner-templates", bannerTemplateRoutes);
 app.use("/api/story-slides",     storySliderRoutes);
 
-// Test API
+// Health check — also verifies MongoDB is connected
 app.get("/", (req, res) => {
     res.json({
         success: true,
         message: "Sewaam Foundation API is running",
     });
+});
+
+app.get("/api/health", async (req, res) => {
+    const mongoose = require("mongoose");
+    const state = mongoose.connection.readyState;
+    // 0=disconnected, 1=connected, 2=connecting, 3=disconnecting
+    const stateMap = { 0: "disconnected", 1: "connected", 2: "connecting", 3: "disconnecting" };
+    try {
+        if (state === 1) {
+            await mongoose.connection.db.admin().ping();
+            return res.json({ success: true, db: "connected", state: stateMap[state] });
+        }
+        return res.json({ success: false, db: stateMap[state] || "unknown", state });
+    } catch (err) {
+        return res.status(500).json({ success: false, db: "error", error: err.message });
+    }
 });
 
 // Start server after connecting to MongoDB
