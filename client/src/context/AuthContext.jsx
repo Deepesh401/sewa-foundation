@@ -1,7 +1,10 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
-const AuthContext = createContext(null);
+
+// Pre-warm Railway on page load so the server is ready when user clicks login
+const _serverBase = API.replace(/\/api$/, "");
+fetch(`${_serverBase}/`).catch(() => {});
 
 function readStoredUser() {
     try {
@@ -131,7 +134,7 @@ export function AuthProvider({ children }) {
 
     const sendOtp = async (email, mode = "login") => {
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 30000); // 30s max
+        const timeout = setTimeout(() => controller.abort(), 45000); // 45s max
         try {
             const res = await fetch(`${API}/auth/send-otp`, {
                 method: "POST",
