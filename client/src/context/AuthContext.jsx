@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+const AuthContext = createContext(null);
 
 // Pre-warm Railway on page load so the server is ready when user clicks login
 const _serverBase = API.replace(/\/api$/, "");
