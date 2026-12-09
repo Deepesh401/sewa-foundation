@@ -41,23 +41,39 @@ function buildEmailLayout({ bodyHtml, footerNote }) {
 }
 
 const getTransporter = () => {
-    const user = (process.env.SMTP_USER || "deepeshanjana5@gmail.com").trim();
-    const pass = (process.env.SMTP_PASS || "wdsytmsomwzxaoek").replace(/\s+/g, "");
+    const user = (process.env.SMTP_USER || "").trim();
+    const pass = (process.env.SMTP_PASS || "").replace(/\s+/g, "");
 
     return nodemailer.createTransport({
-        host: process.env.SMTP_HOST || "smtp.gmail.com",
-        port: parseInt(process.env.SMTP_PORT, 10) || 465,
-        secure: String(process.env.SMTP_SECURE) !== "false",
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
         auth: { user, pass },
     });
 };
+
+async function sendEmail({ to, subject, text, html, attachments = [] }) {
+    const transporter = getTransporter();
+    const fromEmail = (process.env.SMTP_USER || "").trim();
+
+    const info = await transporter.sendMail({
+        from: `"Sewaam Foundation" <${fromEmail}>`,
+        to,
+        subject,
+        text,
+        html,
+        attachments,
+    });
+
+    console.log(`[Email] ✅ Sent to ${to} | MessageId: ${info.messageId}`);
+    return { success: true, provider: "gmail", messageId: info.messageId };
+}
 
 /**
  * Send 6-digit OTP verification email.
  */
 const sendOtpEmail = async (toEmail, otp, purpose = "Your OTP") => {
     try {
-        const transporter = getTransporter();
         const cleanCode = String(otp || "").trim();
         const otpDigits = cleanCode
             .padEnd(6, " ")
@@ -99,20 +115,17 @@ const sendOtpEmail = async (toEmail, otp, purpose = "Your OTP") => {
             footerNote: "If you did not request this verification code, you can safely ignore this email.",
         });
 
-        const info = await transporter.sendMail({
-            from: `"Sewaam Foundation" <${process.env.SMTP_USER || "deepeshanjana5@gmail.com"}>`,
+        const result = await sendEmail({
             to: toEmail,
             subject: `${cleanCode} is your Sewaam Foundation verification code`,
             text: `Your Sewaam Foundation verification code for ${purpose} is: ${cleanCode}. It is valid for 10 minutes.`,
             html,
         });
 
-        console.log(`[Email] OTP ${cleanCode} sent to ${toEmail} | MessageId: ${info.messageId}`);
-        return { success: true, messageId: info.messageId };
+        return result;
     } catch (err) {
-        console.error(`[Email Error] Failed to send OTP to ${toEmail}:`, err.message);
-        console.log(`[OTP FALLBACK] OTP for ${toEmail} is: ${otp}`);
-        return { success: false, error: err.message, fallbackOtp: otp };
+        console.error(`[Email] ❌ Failed to send OTP to ${toEmail}:`, err.message);
+        return { success: false, error: err.message };
     }
 };
 
@@ -124,7 +137,6 @@ const sendDonationThankYouEmail = async (donationData) => {
         const toEmail = String(donationData?.email || "").trim().toLowerCase();
         if (!toEmail) return { success: false, error: "Donor email missing." };
 
-        const transporter = getTransporter();
         const donorName = String(donationData.donorName || donationData.name || "Valued Donor").trim();
         const amt = Number(donationData.amount) || 0;
         const fmtAmt = new Intl.NumberFormat("en-IN").format(amt);
@@ -181,8 +193,7 @@ const sendDonationThankYouEmail = async (donationData) => {
             footerNote: "Warm regards, Sewaam Foundation &bull; Tax@Sewaam.Com &bull; +91 96445 15186",
         });
 
-        const info = await transporter.sendMail({
-            from: `"Sewaam Foundation" <${process.env.SMTP_USER || "deepeshanjana5@gmail.com"}>`,
+        const result = await sendEmail({
             to: toEmail,
             subject: `Thank you, ${donorName}! Your payment of INR ${fmtAmt} is successful`,
             text: `Thank you, ${donorName}! Your payment of INR ${fmtAmt} towards ${campaignTitle} (Receipt: ${receiptNo}) is successful. Your 80G certificate PDF is attached.`,
@@ -196,10 +207,9 @@ const sendDonationThankYouEmail = async (donationData) => {
             ],
         });
 
-        console.log(`[Email] Thank-you + 80G PDF sent to ${toEmail} | MessageId: ${info.messageId}`);
-        return { success: true, messageId: info.messageId };
+        return result;
     } catch (err) {
-        console.error("[Email Error] Failed to send donation receipt email:", err.message);
+        console.error("[Email] ❌ Failed to send donation receipt email:", err.message);
         return { success: false, error: err.message };
     }
 };

@@ -42,13 +42,16 @@ export default function AuthModal({ onClose }) {
         if (e) e.preventDefault();
         setError("");
 
+        if (mode === "signup" && !name.trim()) {
+            return setError("Please enter your full name.");
+        }
         if (!email.trim()) {
             return setError("Please enter your email address.");
         }
 
         setLoading(true);
         try {
-            await sendOtp(email.trim());
+            await sendOtp(email.trim(), mode);
             setStep("otp");
             setResendTimer(60);
         } catch (err) {
@@ -69,7 +72,7 @@ export default function AuthModal({ onClose }) {
 
         setLoading(true);
         try {
-            await verifyOtp(email.trim(), otp.trim(), name.trim());
+            await verifyOtp(email.trim(), otp.trim(), name.trim(), mode);
             onClose();
         } catch (err) {
             setError(err.message || "Invalid or expired code. Please try again.");
@@ -114,14 +117,14 @@ export default function AuthModal({ onClose }) {
                     <button
                         type="button"
                         className={`auth-tab${mode === "login" ? " active" : ""}`}
-                        onClick={() => { setMode("login"); setStep("input"); setError(""); }}
+                        onClick={() => { setMode("login"); setStep("input"); setOtp(""); setError(""); }}
                     >
                         Login
                     </button>
                     <button
                         type="button"
                         className={`auth-tab${mode === "signup" ? " active" : ""}`}
-                        onClick={() => { setMode("signup"); setStep("input"); setError(""); }}
+                        onClick={() => { setMode("signup"); setStep("input"); setOtp(""); setError(""); }}
                     >
                         Sign Up
                     </button>

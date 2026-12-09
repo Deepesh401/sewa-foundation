@@ -129,31 +129,31 @@ export function AuthProvider({ children }) {
         return data;
     };
 
-    const sendOtp = async (email) => {
+    const sendOtp = async (email, mode = "login") => {
         const res = await fetch(`${API}/auth/send-otp`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email }),
+            body: JSON.stringify({ email, mode }),
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.message || "Failed to send verification code");
         return data;
     };
 
-    const verifyOtp = async (email, otp, name) => {
+    const verifyOtp = async (email, otp, name, mode = "login") => {
         try {
             const res = await fetch(`${API}/auth/verify-otp`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, otp, name }),
+                body: JSON.stringify({ email, otp, name, mode }),
             });
             const data = await res.json();
             if (!data.success) throw new Error(data.message || "Invalid verification code");
             persistSession(data.user, data.token);
             return data.user;
         } catch (err) {
-            // If network request failed, allow offline fallback so user is never blocked
-            if (err.message && (err.message.includes("fetch") || err.message.includes("Network"))) {
+            // If network request failed, allow offline fallback ONLY for signup/local testing
+            if (err.name === "TypeError" && err.message && (err.message.includes("fetch") || err.message.includes("Network"))) {
                 const cleanEmail = email.trim().toLowerCase();
                 const defaultName = (name && name.trim()) || cleanEmail.split("@")[0] || "Donor";
                 const fallbackUser = { id: "user_" + Date.now(), name: defaultName, email: cleanEmail };
