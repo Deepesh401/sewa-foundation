@@ -157,8 +157,8 @@ const verifyPayment = async (req, res) => {
                     }
                 }
 
-                // Dispatch personalized Thank You + 80G PDF email without blocking payment confirmation on SMTP errors
-                await sendDonationThankYouEmail({
+                // Not awaited: SMTP can hang (e.g. blocked ports on the host), and the donor must get confirmation immediately.
+                sendDonationThankYouEmail({
                     donorName: donation.donorName,
                     email: donation.email,
                     amount: donation.amount,
