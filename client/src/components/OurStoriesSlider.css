@@ -334,3 +334,27 @@
         border-width: 3px;
     }
 }
+
+/* ── Donate FAB on story image ── */
+.os-donate-fab {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #f5a623;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(245, 166, 35, 0.5);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    z-index: 5;
+}
+
+.os-donate-fab:hover {
+    transform: scale(1.12);
+    box-shadow: 0 8px 26px rgba(245, 166, 35, 0.65);
+}
