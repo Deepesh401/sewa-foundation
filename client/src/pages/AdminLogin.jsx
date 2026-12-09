@@ -52,12 +52,17 @@ export default function AdminLogin() {
         setLoading(true);
         const enteredEmail = email.trim().toLowerCase();
 
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+
         try {
             const res = await fetch(`${BASE_URL}/admin/send-otp`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: enteredEmail, role: roleMode }),
+                signal: controller.signal,
             });
+            clearTimeout(timeout);
             const data = await res.json();
 
             if (data.success) {
@@ -71,6 +76,12 @@ export default function AdminLogin() {
                 return;
             }
         } catch (fetchErr) {
+            clearTimeout(timeout);
+            if (fetchErr.name === "AbortError") {
+                setError("Request timed out. Server is taking too long. Please try again.");
+                setLoading(false);
+                return;
+            }
             console.warn("Backend send-otp failed, trying local fallback:", fetchErr);
         }
 
