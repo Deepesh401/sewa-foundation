@@ -134,20 +134,34 @@ export function AuthProvider({ children }) {
     };
 
     const sendOtp = async (email, mode = "login") => {
+        const url = `${API}/auth/send-otp`;
+        console.log("[OTP] Starting request to:", url);
+        console.log("[OTP] Email:", email, "Mode:", mode);
+        
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 45000); // 45s max
+        const startTime = Date.now();
+        
         try {
-            const res = await fetch(`${API}/auth/send-otp`, {
+            console.log("[OTP] Sending fetch request...");
+            const res = await fetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, mode }),
                 signal: controller.signal,
             });
+            const elapsed = Date.now() - startTime;
+            console.log(`[OTP] Response received in ${elapsed}ms, status: ${res.status}`);
+            
             clearTimeout(timeout);
             const data = await res.json();
+            console.log("[OTP] Response data:", data);
+            
             if (!data.success) throw new Error(data.message || "Failed to send verification code");
             return data;
         } catch (err) {
+            const elapsed = Date.now() - startTime;
+            console.error(`[OTP] Request failed after ${elapsed}ms:`, err.name, err.message);
             clearTimeout(timeout);
             if (err.name === "AbortError") throw new Error("Request timed out. Please check your connection and try again.");
             throw err;
