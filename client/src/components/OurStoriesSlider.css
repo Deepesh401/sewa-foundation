@@ -1,0 +1,322 @@
+/* ═════════════════════════════════════════════════════════════════
+   OUR STORIES SLIDER — Single Active Image + Synced Dynamic Message
+   ═════════════════════════════════════════════════════════════════ */
+
+.os-section {
+    position: relative;
+    width: 100%;
+    padding: 72px 24px 80px;
+    background: radial-gradient(
+        ellipse 75% 65% at 72% 52%,
+        rgba(220, 252, 231, 0.35) 0%,
+        rgba(248, 254, 250, 0.85) 55%,
+        #f8fefa 100%
+    );
+    overflow: hidden;
+    font-family: 'DM Sans', 'Inter', sans-serif;
+}
+
+.os-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 52px;
+    align-items: center;
+}
+
+/* ── Left Column: Heading + Synced Active Story Message ── */
+.os-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.os-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #15803d;
+    margin-bottom: 14px;
+}
+
+.os-eyebrow-line {
+    width: 34px;
+    height: 1.5px;
+    background: #86efac;
+    border-radius: 2px;
+}
+
+.os-title-wrap {
+    position: relative;
+    margin-bottom: 18px;
+}
+
+.os-heading {
+    margin: 0;
+    font-size: clamp(32px, 3.8vw, 46px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: #14532d;
+}
+
+.os-heading-amber-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.os-heading-amber {
+    color: #f5a623;
+}
+
+.os-heart-doodle {
+    color: #f5a623;
+    flex-shrink: 0;
+    transform: translateY(-2px);
+}
+
+.os-underline-arc {
+    display: block;
+    margin-top: 6px;
+    color: #15803d;
+    width: 210px;
+    height: 12px;
+}
+
+/* ── Synced Active Message (Boxless, Clean Editorial Text) ── */
+.os-story-msg-box {
+    width: 100%;
+    max-width: 460px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 2px 0 28px;
+    box-shadow: none;
+    animation: osMsgFadeIn 0.35s ease;
+}
+
+@keyframes osMsgFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.os-story-msg-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.os-story-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #15803d;
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.os-story-badge-icon {
+    color: #16a34a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.os-story-message {
+    margin: 0;
+    font-family: 'Lora', Georgia, serif;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 1.65;
+    color: #475569;
+}
+
+/* ── Action Buttons ── */
+.os-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.os-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f5a623;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 13px 24px;
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(245, 166, 35, 0.28);
+    transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+}
+
+.os-btn-primary:hover {
+    background: #e8960a;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(232, 150, 10, 0.36);
+}
+
+.os-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    color: #15803d;
+    border: 1.5px solid #15803d;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+}
+
+.os-btn-secondary:hover {
+    background: #f0fdf4;
+    color: #14532d;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(21, 128, 61, 0.12);
+}
+
+/* ── Right Column: Single Image Frame Slider ── */
+.os-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.os-single-stage {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.os-single-frame {
+    width: 100%;
+    height: 380px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 5px solid #ffffff;
+    background: #f1f5f9;
+    box-shadow: 0 22px 52px rgba(15, 23, 42, 0.14);
+    position: relative;
+}
+
+.os-single-img,
+.os-single-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    border: none;
+    animation: osImgFadeIn 0.42s ease;
+}
+
+@keyframes osImgFadeIn {
+    from {
+        opacity: 0.45;
+        transform: scale(1.02);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Bottom Dots */
+.os-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.os-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease, width 0.2s ease;
+}
+
+.os-dot.active {
+    background: #f5a623;
+    width: 24px;
+    border-radius: 999px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 980px) {
+    .os-container {
+        grid-template-columns: 1fr;
+        gap: 34px;
+    }
+
+    .os-left {
+        align-items: center;
+        text-align: center;
+    }
+
+    .os-underline-arc {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .os-story-msg-box {
+        text-align: center;
+    }
+
+    .os-story-msg-top {
+        justify-content: center;
+    }
+
+    .os-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .os-section {
+        padding: 48px 16px 56px;
+    }
+
+    .os-single-frame {
+        height: 270px;
+        border-width: 3px;
+    }
+}

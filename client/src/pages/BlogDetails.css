@@ -1,0 +1,226 @@
+/* ══════════════════════════════════════════════════
+   Sewaam Foundation — Blog Details Page
+══════════════════════════════════════════════════ */
+
+.blog-details-page {
+    min-height: 100vh;
+    background-color: #f8fefa;
+    padding: 40px 20px 80px;
+}
+
+.blog-details-container {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+/* ── Top Bar ── */
+.blog-details-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.blog-back-link {
+    font-size: 14px;
+    font-weight: 700;
+    color: #666666;
+    text-decoration: none;
+    transition: color 0.15s ease;
+}
+
+.blog-back-link:hover {
+    color: #e60023;
+}
+
+.blog-details-cat-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: #2d7a1f;
+    background: #eef7eb;
+    padding: 4px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+}
+
+/* ── Header ── */
+.blog-details-header {
+    margin-bottom: 28px;
+}
+
+.blog-details-title {
+    font-size: clamp(26px, 3.2vw, 38px);
+    font-weight: 800;
+    color: #171717;
+    line-height: 1.25;
+    margin: 0 0 16px;
+    letter-spacing: -0.5px;
+}
+
+.blog-details-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: #777777;
+    font-weight: 500;
+}
+
+.blog-meta-divider {
+    color: #cccccc;
+}
+
+/* ── Featured Image ── */
+.blog-details-banner-wrap {
+    width: 100%;
+    max-height: 460px;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 36px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    background: #000;
+}
+
+.blog-details-banner-img {
+    width: 100%;
+    height: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* ── Content ── */
+.blog-details-content {
+    font-size: 17px;
+    line-height: 1.8;
+    color: #2c2c2c;
+    margin-bottom: 48px;
+}
+
+.blog-details-content p {
+    margin: 0 0 20px;
+}
+
+.blog-content-subheading {
+    font-size: 22px;
+    font-weight: 800;
+    color: #171717;
+    margin: 32px 0 16px;
+}
+
+/* ── Bottom CTA ── */
+.blog-details-cta-card {
+    background: #fffcf4;
+    border: 1.5px solid #f0e6ce;
+    border-radius: 18px;
+    padding: 32px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.blog-cta-content h3 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #171717;
+}
+
+.blog-cta-content p {
+    margin: 0;
+    font-size: 14px;
+    color: #666666;
+    line-height: 1.5;
+}
+
+.blog-cta-actions {
+    display: flex;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.blog-cta-donate-btn {
+    background: #e60023;
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 800;
+    padding: 12px 22px;
+    border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(230, 0, 35, 0.3);
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.blog-cta-donate-btn:hover {
+    background: #c90020;
+    transform: translateY(-1px);
+}
+
+.blog-cta-volunteer-btn {
+    background: #ffffff;
+    color: #171717;
+    border: 1.5px solid #ddd;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 20px;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.blog-cta-volunteer-btn:hover {
+    border-color: #171717;
+}
+
+/* ── States ── */
+.blog-details-loading,
+.blog-details-not-found {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.blog-details-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f0f0f0;
+    border-top-color: #e60023;
+    border-radius: 50%;
+    margin: 0 auto 16px;
+    animation: blogSpin 0.7s linear infinite;
+}
+
+@keyframes blogSpin {
+    to { transform: rotate(360deg); }
+}
+
+.blog-back-btn {
+    display: inline-block;
+    margin-top: 16px;
+    color: #e60023;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .blog-details-cta-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .blog-cta-actions {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .blog-cta-donate-btn,
+    .blog-cta-volunteer-btn {
+        text-align: center;
+        width: 100%;
+    }
+}
+

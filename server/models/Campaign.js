@@ -25,20 +25,23 @@ const campaignSchema = new mongoose.Schema(
             default: "",
         },
 
+        videoUrl: {
+            type: String,
+            default: "",
+            trim: true,
+        },
+
         gallery: {
             type: [String],
             default: [],
         },
 
-        products: {
+        donationTiers: {
             type: [
                 {
-                    id: Number,
-                    name: { type: String, trim: true },
-                    price: { type: Number, min: 0 },
-                    donated: { type: Number, default: 0 },
-                    goal: { type: Number, default: 100 },
-                    image: { type: String, default: "" },
+                    amount: { type: Number, required: true, min: 1 },
+                    label: { type: String, trim: true, default: "" },
+                    popular: { type: Boolean, default: false },
                 },
             ],
             default: [],

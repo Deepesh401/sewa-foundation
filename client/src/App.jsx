@@ -5,16 +5,20 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-route
 import Home from "./pages/Home";
 import Campaigns from "./pages/Campaigns";
 import CampaignDetails from "./pages/CampaignDetails";
-import OurWork from "./pages/OurWork";
 import About from "./pages/About";
 import MonthlyGiving from "./pages/MonthlyGiving";
+import Gallery from "./pages/Gallery";
 import DonationSuccess from "./pages/DonationSuccess";
 import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AccessDenied from "./pages/AccessDenied";
+import Contact from "./pages/Contact";
 import Volunteer from "./pages/Volunteer";
 import MyDonations from "./pages/MyDonations";
 
+import Certifications from "./pages/Certifications";
+import Blog from "./pages/Blog";
+import BlogDetails from "./pages/BlogDetails";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import DonationToast from "./components/DonationToast";
@@ -41,11 +45,15 @@ function Layout() {
                     <Route path="/" element={<Home />} />
                     <Route path="/campaigns" element={<Campaigns />} />
                     <Route path="/campaigns/:id" element={<CampaignDetails />} />
-                    <Route path="/our-work" element={<OurWork />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/monthly-giving" element={<MonthlyGiving />} />
+                    <Route path="/gallery" element={<Gallery />} />
+                    <Route path="/certifications" element={<Certifications />} />
+                    <Route path="/blog" element={<Blog />} />
+                    <Route path="/blog/:id" element={<BlogDetails />} />
                     <Route path="/volunteer" element={<Volunteer />} />
                     <Route path="/my-donations" element={<MyDonations />} />
+                    <Route path="/contact" element={<Contact />} />
                     <Route path="/donate" element={<Navigate to="/campaigns" replace />} />
                     <Route path="/donation-success" element={<DonationSuccess />} />
 
@@ -82,7 +90,7 @@ function App() {
             if (clean.length !== stored.length) {
                 localStorage.setItem("sewaam_custom_campaigns", JSON.stringify(clean));
             }
-        } catch (_) {}
+        } catch (_) { }
     }, []);
 
     return (

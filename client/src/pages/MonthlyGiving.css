@@ -4,7 +4,7 @@
 
 .mg-page {
     min-height: 100vh;
-    background: #fff;
+    background: #f8fefa;
 }
 
 .mg-container {
@@ -16,14 +16,16 @@
 /* ══ HERO + FORM SECTION ══════════════════════════════════════ */
 
 .mg-hero-section {
-    background: #fffdf5;
-    padding: 60px 40px;
+    position: relative;
+    background:
+        linear-gradient(to right, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.60) 55%, rgba(255,255,255,0.20) 100%),
+        url('/images/Joyful Community Meal Distribution.png') center center / cover no-repeat;
+    padding: 70px 40px;
     display: grid;
     grid-template-columns: 1fr 480px;
     gap: 60px;
     align-items: center;
-    max-width: 1200px;
-    margin: 0 auto;
+    max-width: 100%;
     min-height: calc(100vh - 70px);
 }
 
@@ -31,15 +33,85 @@
 .mg-hero-left {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 20px;
 }
 
-.mg-hero-eyebrow {
-    width: 48px;
-    height: 4px;
-    background: #f5a623;
-    border-radius: 2px;
-    margin-bottom: 20px;
+/* Eyebrow sticker badge */
+.mg-hero-eyebrow-badge {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    margin-bottom: 4px;
+}
+
+.mg-sticker-img {
+    height: 44px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.12));
+}
+
+/* ── Image-clipped heading ── */
+.mg-clip-heading {
+    font-size: clamp(44px, 6vw, 80px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -2px;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+
+    /* Image shows through the text letters */
+    background-image: url('/images/Joyful Community Meal Distribution.png');
+    background-size: cover;
+    background-position: center top;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+
+    /* Fallback */
+    text-shadow: none;
+}
+
+/* Trust pills row */
+.mg-trust-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.mg-trust-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.92);
+    border: 1.5px solid #c6e0be;
+    border-radius: 999px;
+    padding: 6px 18px 6px 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #1a5c10;
+    backdrop-filter: blur(4px);
+}
+
+.mg-pill-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #2d7a1f;
+    color: #ffffff;
+    border: 2.5px solid #1a5c10;
+}
+
+.mg-pill-icon svg {
+    width: 16px;
+    height: 16px;
 }
 
 .mg-hero-title {
@@ -52,16 +124,16 @@
 }
 
 .mg-hero-title--highlight {
-    color: #f5a623;
+    color: #2d7a1f;
     font-style: italic;
     display: block;
 }
 
 .mg-hero-sub {
-    font-size: 16px;
-    color: #444;
+    font-size: 15px;
+    color: #1f2937;
     line-height: 1.65;
-    margin: 16px 0 36px;
+    margin: 0;
     max-width: 420px;
 }
 
@@ -109,13 +181,13 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: #f5a623;
+    background: #2d7a1f;
     border-radius: 999px;
     padding: 14px 28px;
     font-size: 16px;
     font-weight: 800;
     font-style: italic;
-    color: #111;
+    color: #ffffff;
     width: fit-content;
 }
 
@@ -238,7 +310,7 @@
     font-weight: 600;
 }
 
-.mg-check { color: #f5a623; font-weight: 800; flex-shrink: 0; }
+.mg-check { color: #2d7a1f; font-weight: 800; flex-shrink: 0; }
 
 /* Amount */
 .mg-amount-hint {
@@ -301,10 +373,10 @@
 .mg-custom-wrap {
     display: flex;
     align-items: center;
-    border: 1.5px solid #ddd;
+    border: 1.5px solid #e9e4dc;
     border-radius: 10px;
     padding: 0 14px;
-    background: #fffdf5;
+    background: #faf9f6;
     transition: border-color 0.2s;
 }
 
@@ -339,13 +411,13 @@
 
 .mg-input {
     padding: 11px 14px;
-    border: 1.5px solid #ddd;
+    border: 1.5px solid #e9e4dc;
     border-radius: 10px;
     font-size: 13.5px;
     color: #111;
     outline: none;
     transition: border-color 0.2s;
-    background: #fff;
+    background: #faf9f6;
     width: 100%;
     box-sizing: border-box;
     font-family: inherit;
@@ -353,6 +425,92 @@
 
 .mg-input:focus { border-color: #f5a623; }
 .mg-input::placeholder { color: #bbb; }
+
+/* 80G Toggle & Conditional PAN */
+.mg-80g-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mg-80g-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 2px;
+    align-self: flex-start;
+}
+
+.mg-80g-checkbox-input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.mg-80g-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #efece8;
+    border: 1.5px solid #e2ddd5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mg-80g-circle.checked {
+    background: #e09510;
+    border-color: #e09510;
+    box-shadow: 0 2px 8px rgba(224, 149, 16, 0.35);
+}
+
+.mg-80g-text {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #15803d;
+}
+
+.mg-pan-reveal {
+    animation: mgPanSlideDown 0.22s ease;
+}
+
+@keyframes mgPanSlideDown {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.mg-pan-input {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid #e9e4dc;
+    border-radius: 10px;
+    background: #faf9f6;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #111827;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.mg-pan-input::placeholder {
+    color: #6b7280;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.mg-pan-input:focus {
+    border-color: #f5a623;
+    background: #ffffff;
+}
 
 /* Authorize */
 .mg-authorize {
@@ -426,266 +584,80 @@
     padding-top: 4px;
 }
 
-/* ══ HOW IT WORKS ═════════════════════════════════════════════ */
+/* ══ WHY DONATE TO SEWAAM FOUNDATION ══════════════════════════ */
 
-.mg-how-section {
-    padding: 80px 40px;
-    background: #faf7f2;
+.mg-why-donate-section {
+    padding: 72px 32px;
+    background: #f8fefa;
 }
 
-.mg-eyebrow {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2.5px;
-    color: #f5a623;
+.mg-why-donate-title {
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 700;
+    color: #1e293b;
     text-align: center;
-    margin: 0 0 8px;
+    margin: 0 0 42px;
+    letter-spacing: -0.02em;
 }
 
-.mg-how-title {
-    font-size: 34px;
-    font-weight: 900;
-    color: #111;
-    text-align: center;
-    margin: 0 0 48px;
-    letter-spacing: -0.5px;
-}
-
-.mg-steps-grid {
+.mg-why-donate-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    gap: 22px;
     max-width: 1120px;
     margin: 0 auto;
 }
 
-.mg-step-card {
-    background: #fff;
+.mg-why-donate-card {
+    background: #ffffff;
+    border: 1px solid #eceff1;
     border-radius: 16px;
-    padding: 26px 20px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
-    border: 1.5px solid #f0ece4;
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.mg-step-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 30px rgba(245,166,35,0.15);
-}
-
-.mg-step-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 14px;
-}
-
-.mg-step-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: #fff8e6;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-}
-
-.mg-step-num {
-    font-size: 26px;
-    font-weight: 900;
-    color: #f0ece4;
-}
-
-.mg-step-title {
-    font-size: 14.5px;
-    font-weight: 800;
-    color: #111;
-    margin: 0 0 6px;
-}
-
-.mg-step-desc {
-    font-size: 13px;
-    color: #777;
-    line-height: 1.6;
-    margin: 0;
-}
-
-/* ══ WHY GIVE MONTHLY ═════════════════════════════════════════ */
-
-.mg-why-section {
-    padding: 80px 40px;
-    background: #fff;
-    position: relative;
-    overflow: hidden;
-}
-
-/* black decorative arc — top-right corner like reference */
-.mg-why-section::after {
-    content: "";
-    position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 180px;
-    height: 180px;
-    border: 28px solid #111;
-    border-radius: 50%;
-    opacity: 0.07;
-    pointer-events: none;
-}
-
-.mg-why-grid {
-    display: grid;
-    grid-template-columns: 420px 1fr;
-    gap: 64px;
-    align-items: center;
-    max-width: 1120px;
-    margin: 0 auto;
-}
-
-/* Image */
-.mg-why-img-wrap {
-    position: relative;
-    flex-shrink: 0;
-}
-
-.mg-why-img {
-    width: 100%;
-    border-radius: 20px;
-    object-fit: cover;
-    height: 420px;
-    display: block;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.14);
-}
-
-.mg-why-img-badge {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(17,17,17,0.82);
-    border-radius: 0 0 20px 20px;
-    padding: 14px 20px;
-    backdrop-filter: blur(4px);
-}
-
-.mg-img-badge-title {
-    color: #f5a623;
-    font-size: 15px;
-    font-weight: 800;
-    margin: 0 0 3px;
-}
-
-.mg-img-badge-sub {
-    color: rgba(255,255,255,0.85);
-    font-size: 13px;
-    margin: 0;
-}
-
-/* Right content */
-.mg-why-content {
+    padding: 36px 22px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
     display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.mg-why-eyebrow {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2.5px;
-    color: #f5a623;
-    margin: 0 0 10px;
+.mg-why-donate-card:hover {
+    transform: translateY(-4px);
+    border-color: #bbf7d0;
+    box-shadow: 0 12px 28px rgba(21, 128, 61, 0.09);
 }
 
-.mg-why-title {
-    font-size: 38px;
-    font-weight: 900;
-    color: #111;
-    margin: 0 0 4px;
-    line-height: 1.15;
-    letter-spacing: -0.5px;
-}
-
-.mg-why-title--highlight {
-    color: #f5a623;
-    display: block;
-}
-
-.mg-why-sub {
-    font-size: 14.5px;
-    color: #666;
-    line-height: 1.65;
-    margin: 12px 0 24px;
-    max-width: 440px;
-}
-
-/* 2×2 benefit boxes */
-.mg-benefits-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 28px;
-}
-
-.mg-benefit-item {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    background: #faf7f0;
-    border-radius: 12px;
-    padding: 16px;
-    border: 1.5px solid #f0ece4;
-}
-
-.mg-benefit-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: #f5a623;
-    color: #fff;
-    font-size: 15px;
-    font-weight: 900;
+.mg-wd-halo {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #d2e7db;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
 }
 
-.mg-benefit-title {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: #111;
-    margin: 0 0 4px;
+.mg-wd-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #2e7d52;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.mg-benefit-desc {
-    font-size: 12.5px;
-    color: #777;
-    line-height: 1.5;
+.mg-wd-label {
     margin: 0;
-}
-
-/* Wide orange CTA */
-.mg-start-btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 17px 40px;
-    background: #f5a623;
-    color: #111;
-    font-size: 17px;
-    font-weight: 800;
-    border-radius: 999px;
-    text-decoration: none;
-    box-shadow: 0 4px 16px rgba(245,166,35,0.35);
-    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
-    width: fit-content;
-}
-
-.mg-start-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(245,166,35,0.5);
-    background: #e8960a;
+    font-family: 'DM Sans', 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1.4;
 }
 
 /* ══ RESPONSIVE ══════════════════════════════════════════════ */
@@ -699,10 +671,8 @@
     }
 
     .mg-hero-title { font-size: 38px; }
-    .mg-steps-grid { grid-template-columns: repeat(2, 1fr); }
-    .mg-why-grid { grid-template-columns: 1fr; gap: 36px; }
-    .mg-why-img { height: 320px; }
-    .mg-how-section, .mg-why-section { padding: 60px 24px; }
+    .mg-why-donate-grid { grid-template-columns: repeat(2, 1fr); }
+    .mg-why-donate-section { padding: 60px 24px; }
 }
 
 @media (max-width: 640px) {
@@ -715,8 +685,12 @@
     .mg-pillar:nth-child(2) { border-bottom: 1.5px solid #e8e8e8; }
     .mg-amount-grid { grid-template-columns: repeat(2, 1fr); }
     .mg-row { grid-template-columns: 1fr; }
-    .mg-steps-grid { grid-template-columns: 1fr; }
-    .mg-benefits-grid { grid-template-columns: 1fr; }
-    .mg-how-title, .mg-why-title { font-size: 26px; }
-    .mg-why-img { height: 260px; }
+    .mg-why-donate-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .mg-why-donate-section { padding: 48px 16px; }
+    .mg-why-donate-title { font-size: 26px; }
+    .mg-why-donate-card { padding: 28px 16px; gap: 16px; }
+    .mg-wd-halo { width: 60px; height: 60px; }
+    .mg-wd-circle { width: 46px; height: 46px; }
+    .mg-wd-circle svg { width: 20px; height: 20px; }
+    .mg-wd-label { font-size: 14px; }
 }

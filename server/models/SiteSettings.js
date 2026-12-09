@@ -42,6 +42,36 @@ const siteSettingsSchema = new mongoose.Schema(
             default: [],
         },
 
+        bannerTemplates: {
+            type: [
+                {
+                    highlightTitle: { type: String, default: "" },
+                    title:          { type: String, default: "" },
+                    subtitle:       { type: String, default: "" },
+                    buttonLabel:    { type: String, default: "DONATE NOW" },
+                    buttonLink:     { type: String, default: "/campaigns" },
+                    image:          { type: String, default: "" },
+                    bgColor:        { type: String, default: "#fdfaf6" },
+                    order:          { type: Number, default: 0 },
+                },
+            ],
+            default: [],
+        },
+
+        storySlides: {
+            type: [
+                {
+                    image:     { type: String, default: "" },
+                    mediaType: { type: String, enum: ["image", "video"], default: "image" },
+                    title:     { type: String, default: "" },
+                    message:   { type: String, default: "" },
+                    iconType:  { type: String, default: "heart" },
+                    order:     { type: Number, default: 0 },
+                },
+            ],
+            default: [],
+        },
+
         contactEmail: {
             type: String,
             default: "",

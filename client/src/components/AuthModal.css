@@ -150,3 +150,60 @@
 }
 
 .auth-switch-btn:hover { text-decoration: underline; }
+
+/* ── OTP Verification Elements ── */
+.auth-otp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+}
+
+.auth-change-email-btn {
+    background: none;
+    border: none;
+    color: #2d7a1f;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.auth-resend-btn {
+    background: none;
+    border: none;
+    color: #2d7a1f;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
+.auth-resend-btn:hover {
+    text-decoration: underline;
+}
+
+.auth-method-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: color 0.15s;
+}
+
+.auth-method-toggle:hover {
+    color: #15803d;
+}
+

@@ -4,60 +4,15 @@
 
 .cp-page {
     min-height: 100vh;
-    background: #faf7f2;
-}
-
-/* ── Hero ── */
-.cp-hero {
-    background: #1a1a1a;
-    background-image:
-        linear-gradient(to right,
-            rgba(10,10,10,0.92) 0%,
-            rgba(10,10,10,0.70) 40%,
-            rgba(10,10,10,0.30) 75%,
-            rgba(10,10,10,0.05) 100%
-        ),
-        url('/images/hero-banner.jpg');
-    background-size: cover;
-    background-position: center 30%;
-    background-repeat: no-repeat;
-    padding: 56px 24px 52px;
-    position: relative;
-}
-
-.cp-hero-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-}
-
-.cp-hero-eyebrow {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: rgba(255,255,255,0.6);
-    margin: 0 0 10px;
-    text-transform: uppercase;
-}
-
-.cp-hero-title {
-    font-size: clamp(26px, 4vw, 42px);
-    font-weight: 900;
-    color: #fff;
-    margin: 0 0 10px;
-    line-height: 1.1;
-}
-
-.cp-hero-sub {
-    font-size: 15px;
-    color: rgba(255,255,255,0.72);
-    margin: 0;
+    background: #f8fefa;
+    overflow-x: hidden;
 }
 
 /* ── Content area ── */
 .cp-content {
-    max-width: 1100px;
+    max-width: 1300px;
     margin: 0 auto;
-    padding: 28px 20px 60px;
+    padding: 28px 24px 60px;
 }
 
 /* ── Toolbar: categories + search ── */
@@ -65,40 +20,93 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: nowrap;
 }
 
+/* Scrollable wrapper — hides scrollbar but lets it scroll */
+.cp-cats-scroll-wrap {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;          /* Firefox */
+}
+.cp-cats-scroll-wrap::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+
+/* The actual flex row of pills */
 .cp-cats {
-    display: flex;
-    flex-wrap: wrap;
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
-}
-
-.cp-cat-btn {
-    padding: 8px 18px;
-    border-radius: 999px;
-    border: 1.5px solid #e0d8cc;
-    background: #fff;
-    font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #555;
-    cursor: pointer;
-    transition: all 0.16s;
+    padding: 4px 2px;
     white-space: nowrap;
 }
 
-.cp-cat-btn:hover {
-    border-color: #f5a623;
-    color: #f5a623;
+/* Each pill */
+.cp-cat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #d6e8d0;
+    background: #ffffff;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #444;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
+/* Icon inside pill — small circle container */
+.cp-cat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.05);
+    line-height: 0;
+}
+
+.cp-cat-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* Keep icon visible on active (white bg for the circle) */
+.cp-cat-btn.active .cp-cat-icon {
+    background: rgba(255,255,255,0.20);
+}
+
+.cp-cat-btn.active .cp-cat-icon svg {
+    stroke: #ffffff;
+}
+
+/* Hover */
+.cp-cat-btn:hover {
+    border-color: #2d7a1f;
+    color: #2d7a1f;
+    background: #f0f7ee;
+}
+
+/* Active — solid green */
 .cp-cat-btn.active {
-    background: #f5a623;
-    border-color: #f5a623;
-    color: #fff;
+    background: #2d7a1f;
+    border-color: #2d7a1f;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(45, 122, 31, 0.28);
+}
+
+.cp-cat-label {
+    line-height: 1;
 }
 
 /* Search box */
@@ -144,11 +152,11 @@
 
 .cp-count strong { color: #333; }
 
-/* ── Cards grid — 4 columns like TrueImpact ── */
+/* ── Cards grid — 3 columns, wide cards ── */
 .cp-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
 }
 
 /* ── Skeleton loading cards ── */
@@ -209,7 +217,7 @@
 
 .cp-reset-btn {
     padding: 10px 24px;
-    background: #f5a623;
+    background: #2d7a1f;
     color: #fff;
     border: none;
     border-radius: 999px;
@@ -220,12 +228,12 @@
     transition: background 0.15s;
 }
 
-.cp-reset-btn:hover { background: #e09510; }
+.cp-reset-btn:hover { background: #235f17; }
 
 /* ── Responsive ── */
 @media (max-width: 1024px) {
     .cp-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
     }
 }
 
@@ -237,7 +245,11 @@
 
     .cp-toolbar {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: stretch;
+    }
+
+    .cp-cats-scroll-wrap {
+        width: 100%;
     }
 
     .cp-search-wrap {
@@ -248,7 +260,13 @@
 
 @media (max-width: 480px) {
     .cp-hero {
-        padding: 40px 16px 36px;
+        padding: 40px 0;
+        width: calc(100% - 24px);
+        border-radius: 12px;
+    }
+
+    .cp-hero-inner {
+        padding: 0 16px;
     }
 
     .cp-content {
@@ -256,8 +274,8 @@
     }
 
     .cp-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
+        grid-template-columns: 1fr;
+        gap: 14px;
     }
 
     .cp-cat-btn {

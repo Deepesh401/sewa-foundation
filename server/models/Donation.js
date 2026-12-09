@@ -76,6 +76,18 @@ const donationSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
+
+        panNumber: {
+            type: String,
+            default: "",
+            trim: true,
+            uppercase: true,
+        },
+
+        want80G: {
+            type: Boolean,
+            default: false,
+        },
     },
     { timestamps: true }
 );

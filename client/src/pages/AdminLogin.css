@@ -9,7 +9,7 @@
     align-items: center;
     justify-content: center;
     padding: 60px 20px 90px;
-    background: linear-gradient(180deg, #f8fafc 0%, #edf0f5 100%);
+    background: #f8fefa;
 }
 
 .login-card {
@@ -59,7 +59,66 @@
 .login-subtitle {
     font-size: 13.5px;
     color: #64748b;
-    margin: 0 0 28px 0;
+    margin: 0 0 20px 0;
+}
+
+/* Role Selector: Super Admin vs Staff Admin */
+.login-role-selector {
+    display: flex;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 16px;
+    border: 1px solid #e2e8f0;
+}
+
+.login-role-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.login-role-tab:hover {
+    color: #1e293b;
+}
+
+.login-role-tab.active {
+    background: #ffffff;
+    color: #15803d;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.role-tab-icon {
+    font-size: 15px;
+    line-height: 1;
+}
+
+.role-desc-callout {
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #475569;
+    margin-bottom: 22px;
+    text-align: left;
+    line-height: 1.5;
+}
+
+.role-desc-callout strong {
+    color: #15803d;
 }
 
 .login-form {
@@ -96,8 +155,8 @@
 
 .login-input:focus {
     background-color: #ffffff;
-    border-color: #e60023;
-    box-shadow: 0 0 0 3px rgba(230, 0, 35, 0.12);
+    border-color: #15803d;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
 }
 
 .login-input::placeholder {
@@ -121,14 +180,20 @@
     background: none;
     border: none;
     cursor: pointer;
-    font-size: 16px;
-    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
     line-height: 1;
-    opacity: 0.6;
-    transition: opacity 0.15s;
+    color: #64748b;
+    opacity: 0.7;
+    transition: opacity 0.15s, color 0.15s;
 }
 
-.login-pass-toggle:hover { opacity: 1; }
+.login-pass-toggle:hover {
+    opacity: 1;
+    color: #15803d;
+}
 
 /* Error box */
 .login-error-box {
@@ -158,7 +223,7 @@
 
 .login-submit-btn {
     width: 100%;
-    background-color: #e60023;
+    background-color: #15803d;
     color: #ffffff;
     border: none;
     padding: 14px 20px;
@@ -172,13 +237,13 @@
     gap: 8px;
     margin-top: 6px;
     transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
-    box-shadow: 0 4px 14px rgba(230, 0, 35, 0.25);
+    box-shadow: 0 4px 14px rgba(21, 128, 61, 0.25);
 }
 
 .login-submit-btn:hover:not(:disabled) {
-    background-color: #c90020;
+    background-color: #166534;
     transform: translateY(-1px);
-    box-shadow: 0 6px 18px rgba(230, 0, 35, 0.35);
+    box-shadow: 0 6px 18px rgba(21, 128, 61, 0.35);
 }
 
 .login-submit-btn:disabled {
@@ -211,6 +276,6 @@
 }
 
 .back-website-link:hover {
-    color: #e60023;
+    color: #15803d;
 }
 

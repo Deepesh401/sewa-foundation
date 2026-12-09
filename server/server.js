@@ -17,6 +17,11 @@ const contactRoutes      = require("./routes/contactRoutes");
 const uploadRoutes       = require("./routes/uploadRoutes");
 const heroSliderRoutes   = require("./routes/heroSliderRoutes");
 const authRoutes         = require("./routes/authRoutes");
+const blogRoutes         = require("./routes/blogRoutes");
+const reviewRoutes         = require("./routes/reviewRoutes");
+const adminRoutes          = require("./routes/adminRoutes");
+const bannerTemplateRoutes = require("./routes/bannerTemplateRoutes");
+const storySliderRoutes    = require("./routes/storySliderRoutes");
 
 const app = express();
 
@@ -36,6 +41,11 @@ app.use("/api/contact",       contactRoutes);
 app.use("/api/upload",        uploadRoutes);
 app.use("/api/hero-slides",   heroSliderRoutes);
 app.use("/api/auth",          authRoutes);
+app.use("/api/blogs",         blogRoutes);
+app.use("/api/reviews",          reviewRoutes);
+app.use("/api/admin",            adminRoutes);
+app.use("/api/banner-templates", bannerTemplateRoutes);
+app.use("/api/story-slides",     storySliderRoutes);
 
 // Test API
 app.get("/", (req, res) => {

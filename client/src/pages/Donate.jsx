@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import {
     Heart,
     UserRound,
@@ -10,7 +11,7 @@ import {
     ArrowRight,
     ShieldCheck,
 } from "lucide-react";
-import { createOrder, verifyPayment } from "../services/api";
+import { createOrder, verifyPayment, recordLocalDonation } from "../services/api";
 import "./Donate.css";
 
 const formatINR = (amount) =>
@@ -21,6 +22,7 @@ const formatINR = (amount) =>
     }).format(Number(amount) || 0);
 
 export default function Donate() {
+    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
 
     const [amount, setAmount] = useState(() => {
@@ -39,10 +41,22 @@ export default function Donate() {
     const [city, setCity] = useState("");
     const [anonymous, setAnonymous] = useState(false);
     const [whatsAppUpdates, setWhatsAppUpdates] = useState(true);
+    const [want80G, setWant80G] = useState(false);
+    const [panNumber, setPanNumber] = useState("");
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
     const donationAmount = Math.max(0, Number(amount) || 0);
+    const { user } = useAuth();
+
+    // Auto-fill donor details if user is logged in
+    useEffect(() => {
+        if (user) {
+            if (!fullName && user.name) setFullName(user.name);
+            if (!email && user.email) setEmail(user.email);
+            if (!phone && user.phone) setPhone(user.phone);
+        }
+    }, [user]);
 
     useEffect(() => {
         document.title = "Donate | Sewaam Foundation";
@@ -85,6 +99,10 @@ export default function Donate() {
             setError("Please enter your city or location.");
             return;
         }
+        if (want80G && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(panNumber.trim().toUpperCase())) {
+            setError("Please enter a valid 10-character PAN number (e.g. ABCDE1234F) for the 80G certificate.");
+            return;
+        }
         if (!Number.isFinite(Number(amount)) || Number(amount) < 1) {
             setError("Please enter a donation amount of at least ₹1.");
             return;
@@ -106,6 +124,8 @@ export default function Donate() {
                 city: city.trim(),
                 anonymous,
                 whatsAppUpdates,
+                want80G,
+                panNumber: want80G ? panNumber.trim().toUpperCase() : "",
                 item: searchParams.get("item") || "General Donation",
                 qty: Number(searchParams.get("qty")) || 1,
             };
@@ -137,7 +157,25 @@ export default function Donate() {
                             orderId: order.id,
                             donationDetails,
                         });
-                        window.location.assign("/donation-success");
+                        // Store donation details for the success page (80G receipt)
+                        try {
+                            const dRecord = {
+                                name: anonymous ? "Anonymous Donor" : fullName.trim(),
+                                email: email.trim(),
+                                phone: phone.trim(),
+                                city: city.trim(),
+                                amount: Math.round(donationAmount),
+                                campaign: searchParams.get("item") || "General Donation",
+                                transactionId: paymentResponse.razorpay_payment_id || "—",
+                                date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" }),
+                                want80G,
+                                panNumber: want80G ? panNumber.trim().toUpperCase() : "",
+                                receiptNo: "SWM-" + Math.random().toString(36).substring(2, 8).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                            };
+                            localStorage.setItem("sewaam_last_donation", JSON.stringify(dRecord));
+                            recordLocalDonation(dRecord);
+                        } catch (_) {}
+                        navigate("/donation-success");
                     } catch (verificationError) {
                         console.error("Payment verification failed:", verificationError);
                         setError(
@@ -337,6 +375,46 @@ export default function Donate() {
                                 />
                                 <span>I want to receive transaction and donation updates on WhatsApp</span>
                             </label>
+
+                            {/* 80G Certificate option */}
+                            <label className="donate-check donate-check--highlight">
+                                <input
+                                    type="checkbox"
+                                    checked={want80G}
+                                    onChange={(e) => setWant80G(e.target.checked)}
+                                />
+                                <span>
+                                    I need an <strong>80G Tax Exemption Certificate</strong>
+                                    <span className="donate-80g-badge">Tax Saving</span>
+                                </span>
+                            </label>
+
+                            {/* PAN field — only if 80G requested */}
+                            {want80G && (
+                                <div className="donate-field donate-pan-field">
+                                    <label htmlFor="d-pan" className="donate-field-label">
+                                        PAN Number <span className="donate-required">*</span>
+                                        <span className="donate-pan-hint"> (required for 80G certificate)</span>
+                                    </label>
+                                    <div className="donate-input-wrap">
+                                        <span className="donate-input-icon donate-pan-icon">🪪</span>
+                                        <input
+                                            id="d-pan"
+                                            type="text"
+                                            placeholder="e.g. ABCDE1234F"
+                                            value={panNumber}
+                                            onChange={(e) => setPanNumber(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))}
+                                            maxLength={10}
+                                            autoComplete="off"
+                                            style={{ textTransform: "uppercase", letterSpacing: "2px", fontWeight: 600 }}
+                                        />
+                                    </div>
+                                    <p className="donate-pan-note">
+                                        📋 Your 80G receipt will be available to download after payment.
+                                        Donations to Sewaam Foundation are tax-exempt under Section 80G of the Income Tax Act, 1961.
+                                    </p>
+                                </div>
+                            )}
                         </div>
 
                         {/* terms */}

@@ -1,28 +1,42 @@
 
 const Donation = require("../models/Donation");
 
-// GET all successful donations for the public popup
-// GET /api/donations/recent
+// GET all successful donations for the public popup / campaign leaderboard
+// GET /api/donations/recent?campaignId=...
 const getRecentDonations = async (req, res) => {
     try {
-        const donations = await Donation.find({
-            paymentStatus: "Successful",
-            isAnonymous: false,
-        })
-            .select("donorName amount campaign createdAt")
+        const { campaignId } = req.query;
+        const filter = { paymentStatus: "Successful" };
+        if (campaignId && /^[a-f\d]{24}$/i.test(campaignId)) {
+            filter.campaign = campaignId;
+        } else {
+            filter.isAnonymous = false;
+        }
+
+        const donations = await Donation.find(filter)
+            .select("donorName amount campaign createdAt isAnonymous")
             .populate("campaign", "title")
             .sort({ createdAt: -1 })
-            .limit(10)
+            .limit(campaignId ? 30 : 10)
             .lean();
 
         const publicDonations = donations.map((donation) => {
-            const firstName = donation.donorName.trim().split(/\s+/)[0];
+            if (donation.isAnonymous) {
+                return {
+                    donorName: "Anonymous",
+                    amount: donation.amount,
+                    campaignName: donation.campaign?.title || "a good cause",
+                    createdAt: donation.createdAt,
+                };
+            }
+            const parts = (donation.donorName || "Supporter").trim().split(/\s+/);
+            const firstName = parts[0];
 
-            // Display first name and last initial only
+            // Display full name for leaderboard or first + initial for popup
             return {
-                donorName: `${firstName} ${donation.donorName.trim().split(/\s+/).length > 1
-                    ? donation.donorName.trim().split(/\s+/).slice(-1)[0][0] + "."
-                    : ""}`.trim(),
+                donorName: campaignId
+                    ? donation.donorName.trim()
+                    : `${firstName} ${parts.length > 1 ? parts.slice(-1)[0][0] + "." : ""}`.trim(),
                 amount: donation.amount,
                 campaignName: donation.campaign?.title || "a good cause",
                 createdAt: donation.createdAt,
@@ -102,8 +116,37 @@ const getDonationById = async (req, res) => {
     }
 };
 
+// UPDATE a donation record (Admin)
+// PUT /api/donations/:id
+const updateDonation = async (req, res) => {
+    try {
+        const { donorName, email, phone, panNumber, paymentStatus } = req.body;
+        const updates = {};
+        if (donorName) updates.donorName = String(donorName).trim();
+        if (email) updates.email = String(email).trim().toLowerCase();
+        if (phone !== undefined) updates.phone = String(phone).trim();
+        if (panNumber !== undefined) {
+            updates.panNumber = String(panNumber).trim().toUpperCase();
+            updates.want80G = Boolean(panNumber);
+        }
+        if (paymentStatus) updates.paymentStatus = paymentStatus;
+
+        const donation = await Donation.findByIdAndUpdate(req.params.id, updates, { new: true })
+            .populate("campaign", "title");
+
+        if (!donation) {
+            return res.status(404).json({ success: false, message: "Donation not found" });
+        }
+
+        res.status(200).json({ success: true, donation });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
 module.exports = {
     getRecentDonations,
     getAllDonations,
     getDonationById,
+    updateDonation,
 };

@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const Donation = require("../models/Donation");
 const Payment = require("../models/Payment");
 const Campaign = require("../models/Campaign");
+const { sendDonationThankYouEmail } = require("../config/email");
 
 const razorpay = new Razorpay({
     key_id:    process.env.RAZORPAY_KEY_ID     || "rzp_test_Tt2ZsTQ6a358Z2",
@@ -14,7 +15,7 @@ const razorpay = new Razorpay({
 // POST /api/payments/create-order
 const createOrder = async (req, res) => {
     try {
-        const { donorName, email, phone, amount, campaignId, message, isAnonymous } = req.body;
+        const { donorName, email, phone, amount, campaignId, message, isAnonymous, panNumber, want80G } = req.body;
 
         // Validate required fields
         if (!donorName || !String(donorName).trim()) {
@@ -41,6 +42,8 @@ const createOrder = async (req, res) => {
             campaign:  validCampaignId,
             message:   message ? String(message).trim() : "",
             isAnonymous: Boolean(isAnonymous),
+            panNumber: panNumber ? String(panNumber).trim().toUpperCase() : "",
+            want80G: Boolean(want80G || panNumber),
             paymentStatus: "Pending",
         });
 
@@ -120,16 +123,23 @@ const verifyPayment = async (req, res) => {
                 donation.paymentStatus = "Successful";
                 donation.paymentId      = razorpay_payment_id;
                 donation.paymentOrderId = razorpay_order_id;
+                if (!donation.receiptNumber) {
+                    donation.receiptNumber = `SWM-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+                }
                 await donation.save();
 
                 // Update campaign stats — try by ObjectId first, then by slug from message
                 let campaignUpdated = false;
+                let campaignTitle = "";
 
                 if (donation.campaign) {
                     const updated = await Campaign.findByIdAndUpdate(donation.campaign, {
                         $inc: { raisedAmount: donation.amount, donorsCount: 1 }
                     });
-                    if (updated) campaignUpdated = true;
+                    if (updated) {
+                        campaignUpdated = true;
+                        campaignTitle = updated.title || "";
+                    }
                 }
 
                 // Fallback: extract campaign slug/title from payment message and find by slug
@@ -137,13 +147,35 @@ const verifyPayment = async (req, res) => {
                     // message format: "Campaign Title - ..." or just "Campaign Title"
                     const titlePart = donation.message.split(" - ")[0].trim();
                     if (titlePart) {
+                        campaignTitle = titlePart;
                         const slugGuess = titlePart.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-                        await Campaign.findOneAndUpdate(
+                        const matched = await Campaign.findOneAndUpdate(
                             { $or: [{ slug: slugGuess }, { title: { $regex: new RegExp(`^${titlePart}$`, "i") } }] },
                             { $inc: { raisedAmount: donation.amount, donorsCount: 1 } }
                         );
+                        if (matched && matched.title) campaignTitle = matched.title;
                     }
                 }
+
+                // Dispatch personalized Thank You + 80G PDF email without blocking payment confirmation on SMTP errors
+                await sendDonationThankYouEmail({
+                    donorName: donation.donorName,
+                    email: donation.email,
+                    amount: donation.amount,
+                    campaignTitle: campaignTitle || donation.message || "General Donation",
+                    receiptNumber: donation.receiptNumber,
+                    paymentId: donation.paymentId,
+                    panNumber: donation.panNumber,
+                    createdAt: donation.createdAt,
+                }).catch((err) => {
+                    console.error("Thank-you email dispatch error:", err.message);
+                });
+
+                return res.status(200).json({
+                    success: true,
+                    message: "Payment verified successfully.",
+                    receiptNumber: donation.receiptNumber,
+                });
             }
         }
 

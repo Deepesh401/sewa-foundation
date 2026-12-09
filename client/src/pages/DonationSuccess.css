@@ -1,0 +1,526 @@
+.ds-page {
+    min-height: 100vh;
+    background: #f8fefa;
+    padding: 48px 20px 72px;
+    font-family: 'DM Sans', 'Inter', sans-serif;
+}
+
+.ds-card {
+    max-width: 560px;
+    width: 100%;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 22px;
+    border: 1px solid #e2ece6;
+    box-shadow: 0 16px 48px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+}
+
+.ds-accent-bar {
+    height: 5px;
+    background: linear-gradient(90deg, #15803d 0%, #e09510 100%);
+}
+
+.ds-card-inner {
+    padding: 40px 36px 36px;
+    text-align: center;
+}
+
+.ds-check-halo {
+    width: 76px;
+    height: 76px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #e9f6ee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ds-check-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #15803d;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 20px rgba(21, 128, 61, 0.25);
+}
+
+.ds-status-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: #15803d;
+    margin-bottom: 8px;
+}
+
+.ds-title {
+    margin: 0 0 10px;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.2;
+}
+
+.ds-lead {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.ds-amount {
+    color: #15803d;
+    font-weight: 800;
+    font-size: 17px;
+}
+
+.ds-subnote {
+    margin: 0 0 24px;
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.55;
+}
+
+/* ── Transaction Summary Box ── */
+.ds-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 16px;
+    background: #f8faf9;
+    border: 1px solid #e5efe9;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+    text-align: left;
+}
+
+.ds-summary-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.ds-summary-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #6b7280;
+}
+
+.ds-summary-val {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #111827;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ds-summary-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+}
+
+/* ── Review Icon & Card ── */
+.ds-box-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #dcfce7;
+    color: #15803d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ds-box-icon--amber {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.ds-review-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid #e2ece6;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+    text-align: left;
+}
+
+.ds-review-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ds-review-left h4 {
+    margin: 0 0 2px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.ds-review-left p {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.ds-review-btn {
+    padding: 8px 16px;
+    border-radius: 9px;
+    border: 1.5px solid #15803d;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+}
+
+.ds-review-btn:hover {
+    background: #15803d;
+    color: #ffffff;
+}
+
+/* ── Bottom Actions ── */
+.ds-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.ds-action-explore {
+    background: #e09510;
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    transition: background 0.16s ease, transform 0.14s ease;
+}
+
+.ds-action-explore:hover {
+    background: #c9820a;
+    transform: translateY(-1px);
+}
+
+.ds-action-secondary {
+    background: transparent;
+    color: #374151;
+    padding: 12px 22px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    border: 1.5px solid #d1d5db;
+    transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.ds-action-secondary:hover {
+    border-color: #15803d;
+    color: #15803d;
+}
+
+/* ── Share Your Experience Modal ── */
+.ds-review-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.56);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.ds-review-modal-box {
+    width: 100%;
+    max-width: 510px;
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #e2ece6;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    animation: dsModalIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes dsModalIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.ds-review-modal-header {
+    padding: 22px 24px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #eef4f0;
+}
+
+.ds-review-header-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.ds-review-badge-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #fef3c7;
+    color: #b45309;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.ds-review-modal-title {
+    margin: 0;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.2;
+}
+
+.ds-review-modal-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.4;
+}
+
+.ds-review-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.ds-review-modal-close:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.ds-review-modal-alert {
+    margin: 14px 24px 0;
+    padding: 10px 14px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.ds-review-modal-form {
+    padding: 20px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ds-review-row-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.ds-review-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.ds-review-field label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #374151;
+}
+
+.ds-req {
+    color: #dc2626;
+}
+
+.ds-review-field input,
+.ds-review-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 13px;
+    border: 1.5px solid #dce6e0;
+    border-radius: 10px;
+    background: #f9fbfa;
+    font-size: 13.5px;
+    color: #111827;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ds-review-field textarea {
+    resize: none;
+    line-height: 1.55;
+}
+
+.ds-review-field input::placeholder,
+.ds-review-field textarea::placeholder {
+    color: #9ca3af;
+}
+
+.ds-review-field input:focus,
+.ds-review-field textarea:focus {
+    background: #ffffff;
+    border-color: #15803d;
+    box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+}
+
+.ds-review-stars-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: #f9fbfa;
+    border: 1.5px solid #dce6e0;
+    border-radius: 10px;
+}
+
+.ds-review-stars-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ds-star-btn {
+    background: none;
+    border: none;
+    padding: 2px;
+    color: #cbd5e1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.ds-star-btn.active {
+    color: #f59e0b;
+}
+
+.ds-star-btn:hover {
+    transform: scale(1.15);
+}
+
+.ds-rating-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #b45309;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ds-review-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.ds-review-cancel-btn {
+    padding: 11px 18px;
+    border-radius: 10px;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.ds-review-cancel-btn:hover {
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+.ds-review-submit-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    background: #15803d;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, transform 0.14s ease;
+}
+
+.ds-review-submit-btn:hover {
+    background: #166534;
+    transform: translateY(-1px);
+}
+
+.ds-review-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 560px) {
+    .ds-review-row-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .ds-card-inner {
+        padding: 28px 20px 26px;
+    }
+
+    .ds-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ds-review-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

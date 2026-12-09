@@ -22,17 +22,33 @@ const AVAILABILITY = [
 
 const benefits = [
     {
-        icon: "❤️",
+        icon: (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+        ),
         title: "Make A Difference",
         desc: "Directly impact the lives of underprivileged families, animals, and children.",
     },
     {
-        icon: "🤝",
+        icon: (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+        ),
         title: "Community & Growth",
         desc: "Network with like-minded people and develop leadership skills.",
     },
     {
-        icon: "🏅",
+        icon: (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="6" />
+                <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
+            </svg>
+        ),
         title: "Recognition",
         desc: "Get certified for your selfless contribution to society.",
     },
@@ -140,7 +156,12 @@ export default function Volunteer() {
 
                         {submitted ? (
                             <div className="vol-success">
-                                <div className="vol-success-icon">🎉</div>
+                                <div className="vol-success-icon" aria-hidden="true">
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <polyline points="8 12.5 10.8 15.3 16.5 9.5" />
+                                    </svg>
+                                </div>
                                 <h3>Thank You, {form.name.split(" ")[0]}!</h3>
                                 <p>Your application has been received. Our team will reach out to you on WhatsApp shortly.</p>
                                 <button

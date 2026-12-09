@@ -64,6 +64,17 @@ const getCampaignById = async (req, res) => {
     }
 };
 
+const sanitizeDonationTiers = (rawTiers) => {
+    if (!Array.isArray(rawTiers)) return [];
+    return rawTiers
+        .map((t) => ({
+            amount: Number(t?.amount),
+            label: typeof t?.label === "string" ? t.label.trim() : "",
+            popular: Boolean(t?.popular),
+        }))
+        .filter((t) => Number.isFinite(t.amount) && t.amount >= 1);
+};
+
 // @desc    Create a new campaign
 // @route   POST /api/campaigns
 // @access  Admin
@@ -74,8 +85,9 @@ const createCampaign = async (req, res) => {
             slug,
             description,
             image,
+            videoUrl,
             gallery,
-            products,
+            donationTiers,
             targetAmount,
             category,
             startDate,
@@ -106,8 +118,9 @@ const createCampaign = async (req, res) => {
             slug,
             description,
             image,
+            videoUrl: typeof videoUrl === "string" ? videoUrl.trim() : "",
             gallery: Array.isArray(gallery) ? gallery : [],
-            products: Array.isArray(products) ? products : [],
+            donationTiers: sanitizeDonationTiers(donationTiers),
             targetAmount,
             category,
             startDate,
@@ -149,8 +162,9 @@ const updateCampaign = async (req, res) => {
             "slug",
             "description",
             "image",
+            "videoUrl",
             "gallery",
-            "products",
+            "donationTiers",
             "targetAmount",
             "category",
             "startDate",
@@ -164,7 +178,10 @@ const updateCampaign = async (req, res) => {
 
         for (const field of allowedFields) {
             if (req.body[field] !== undefined) {
-                updates[field] = req.body[field];
+                updates[field] =
+                    field === "donationTiers"
+                        ? sanitizeDonationTiers(req.body[field])
+                        : req.body[field];
             }
         }
 

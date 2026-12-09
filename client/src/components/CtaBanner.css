@@ -1,0 +1,68 @@
+.cta-banner-section {
+    padding: 60px 24px;
+    background: linear-gradient(135deg, #f5a623, #e8860a);
+}
+
+.cta-banner-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.cta-banner-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.cta-banner-inner h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 6px;
+}
+
+.cta-banner-inner p {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+}
+
+.cta-banner-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.cta-banner-btn {
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.15s, opacity 0.15s;
+}
+
+.cta-banner-btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.9;
+}
+
+.cta-banner-btn--primary {
+    background: #1a0a02;
+    color: #fff;
+}
+
+.cta-banner-btn--outline {
+    background: transparent;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 580px) {
+    .cta-banner-inner {
+        flex-direction: column;
+    }
+}

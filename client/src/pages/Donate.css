@@ -10,7 +10,7 @@
     align-items: center;
     justify-content: center;
     padding: 32px 20px;
-    background: #fff5f5;
+    background: #f8fefa;
     box-sizing: border-box;
 }
 
@@ -512,4 +512,67 @@
     .donate-amount-box input {
         font-size: 18px;
     }
+}
+
+/* ── 80G Certificate checkbox & PAN field ── */
+.donate-check--highlight {
+    background: linear-gradient(135deg, #fff8e1, #fffde7);
+    border: 1.5px solid #f5a623;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 4px;
+}
+
+.donate-check--highlight input[type="checkbox"]:checked {
+    accent-color: #f5a623;
+}
+
+.donate-80g-badge {
+    display: inline-block;
+    background: #f5a623;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-left: 8px;
+    vertical-align: middle;
+    text-transform: uppercase;
+}
+
+.donate-pan-field {
+    margin-top: 10px;
+    animation: slideDown 0.25s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.donate-pan-hint {
+    font-size: 11.5px;
+    color: #888;
+    font-weight: 400;
+    margin-left: 4px;
+}
+
+.donate-pan-icon {
+    font-size: 16px;
+    width: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.donate-pan-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #666;
+    line-height: 1.6;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 10px 12px;
 }

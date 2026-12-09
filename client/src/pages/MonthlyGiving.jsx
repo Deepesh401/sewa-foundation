@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { getCampaigns, createOrder, verifyPayment } from "../services/api";
+import { useNavigate } from "react-router-dom";
+import { getCampaigns, createOrder, verifyPayment, recordLocalDonation } from "../services/api";
+import CtaBanner from "../components/CtaBanner";
 import "./MonthlyGiving.css";
 
 const PRESET_AMOUNTS = [500, 1000, 2000, 5000];
@@ -18,27 +20,59 @@ const pillars = [
     { icon: "🤝", label: "Strengthen\nCommunities" },
 ];
 
-const steps = [
-    { num: "01", icon: "🎯", title: "Choose A Cause",       desc: "Select the campaign closest to your heart." },
-    { num: "02", icon: "💳", title: "Select An Amount",      desc: "Pick a quick amount or enter your own." },
-    { num: "03", icon: "🔄", title: "Approve The Mandate",   desc: "Authorise your secure monthly payment once." },
-    { num: "04", icon: "❤️", title: "See Your Impact",       desc: "Stay connected through campaign updates." },
-];
-
-const benefits = [
-    { title: "Consistent Support",    desc: "Help a campaign continue its work month after month." },
-    { title: "Simple And Secure",     desc: "Approve one Razorpay mandate for automatic monthly giving." },
-    { title: "Transparent Updates",   desc: "Stay connected with the cause and the impact you support." },
-    { title: "Your Choice",           desc: "Choose the campaign and monthly amount that work for you." },
+const WHY_DONATE_CARDS = [
+    {
+        title: "80G Tax Benefits",
+        icon: (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2l2.4 2.4 3.4-.5.5 3.4L21 9.6l-1.5 3 1.5 3-2.7 2.3-.5 3.4-3.4-.5L12 22l-2.4-2.4-3.4.5-.5-3.4L3 14.4l1.5-3L3 8.4l2.7-2.3.5-3.4 3.4.5L12 2z" />
+                <polyline points="9 12 11 14 15 10" />
+            </svg>
+        ),
+    },
+    {
+        title: "Secure Payment Gateways",
+        icon: (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="4" y="11" width="16" height="10" rx="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                <circle cx="12" cy="16" r="1" fill="currentColor" />
+            </svg>
+        ),
+    },
+    {
+        title: "Regular Donor Updates",
+        icon: (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+        ),
+    },
+    {
+        title: "Verified NGO Transparency",
+        icon: (
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="3" y1="21" x2="21" y2="21" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <polyline points="5 6 12 3 19 6" />
+                <line x1="6" y1="10" x2="6" y2="21" />
+                <line x1="12" y1="10" x2="12" y2="21" />
+                <line x1="18" y1="10" x2="18" y2="21" />
+            </svg>
+        ),
+    },
 ];
 
 export default function MonthlyGiving() {
+    const navigate = useNavigate();
     const [campaigns, setCampaigns]           = useState([]);
     const [selectedCampaign, setSelectedCampaign] = useState(null);
     const [dropdownOpen, setDropdownOpen]     = useState(false);
     const [amount, setAmount]                 = useState(1000);
     const [customAmount, setCustomAmount]     = useState("");
     const [form, setForm]                     = useState({ name: "", email: "", phone: "" });
+    const [want80G, setWant80G]               = useState(false);
+    const [panNumber, setPanNumber]           = useState("");
     const [authorized, setAuthorized]         = useState(false);
     const [loading, setLoading]               = useState(false);
     const [error, setError]                   = useState("");
@@ -87,23 +121,29 @@ export default function MonthlyGiving() {
         e.preventDefault();
         setError("");
 
-        if (!selectedCampaign)                              return setError("Please select a campaign.");
         if (!finalAmount || finalAmount < 10)               return setError("Minimum donation amount is ₹10.");
         if (!form.name.trim())                              return setError("Please enter your full name.");
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return setError("Please enter a valid email.");
         if (!/^[6-9]\d{9}$/.test(form.phone))              return setError("Please enter a valid 10-digit mobile number.");
+        if (want80G && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(panNumber.trim().toUpperCase())) {
+            return setError("Please enter a valid 10-character PAN number (e.g. ABCDE1234F) for your 80G certificate.");
+        }
         if (!authorized)                                    return setError("Please authorise the monthly mandate.");
         if (!window.Razorpay)                               return setError("Payment gateway not loaded. Please refresh.");
 
         setLoading(true);
         try {
+            const cleanPan = want80G ? panNumber.trim().toUpperCase() : "";
             const orderRes = await createOrder({
                 amount: finalAmount,
                 campaignId: selectedCampaign._id,
+                message: selectedCampaign.title,
                 donorName: form.name.trim(),
                 email: form.email.trim(),
                 phone: form.phone.trim(),
                 isMonthly: true,
+                want80G: Boolean(want80G),
+                panNumber: cleanPan,
             });
 
             const resp = orderRes?.data ?? orderRes;
@@ -115,9 +155,10 @@ export default function MonthlyGiving() {
                 currency: resp.order.currency || "INR",
                 name: "Sewaam Foundation",
                 description: `Monthly: ${selectedCampaign.title}`,
+                image: `${window.location.origin}/images/sewaam-logo.png`,
                 order_id: resp.order.id,
                 prefill: { name: form.name.trim(), email: form.email.trim(), contact: form.phone.trim() },
-                theme: { color: "#f5a623" },
+                theme: { color: "#15803d" },
                 handler: async (rzpResp) => {
                     try {
                         await verifyPayment({
@@ -125,7 +166,25 @@ export default function MonthlyGiving() {
                             razorpay_payment_id: rzpResp.razorpay_payment_id,
                             razorpay_signature: rzpResp.razorpay_signature,
                         });
-                        window.location.assign("/donation-success");
+                        const toastData = {
+                            name: form.name.trim(),
+                            email: form.email.trim(),
+                            phone: form.phone.trim(),
+                            amount: finalAmount,
+                            campaign: selectedCampaign.title,
+                            campaignId: selectedCampaign._id,
+                            transactionId: rzpResp.razorpay_payment_id || `SWM-${Date.now().toString().slice(-6)}`,
+                            createdAt: new Date().toISOString(),
+                            date: new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" }),
+                            want80G: Boolean(want80G),
+                            panNumber: cleanPan,
+                            receiptNo: "SWM-" + Math.random().toString(36).substring(2, 8).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase(),
+                        };
+                        try {
+                            localStorage.setItem("sewaam_last_donation", JSON.stringify(toastData));
+                            recordLocalDonation(toastData);
+                        } catch (_) {}
+                        navigate("/donation-success");
                     } catch {
                         setError("Payment verified but confirmation failed. Contact support.");
                     } finally { setLoading(false); }
@@ -151,32 +210,56 @@ export default function MonthlyGiving() {
 
                 {/* ── LEFT ── */}
                 <div className="mg-hero-left">
-                    <div className="mg-hero-eyebrow" />
 
-                    <h1 className="mg-hero-title">
-                        Make a Monthly<br />Contribution.
-                        <span className="mg-hero-title--highlight">Create a<br />Lasting Change.</span>
+                    {/* Eyebrow sticker badge */}
+                    <div className="mg-hero-eyebrow-badge">
+                        <img
+                            src="/images/sewaam_foundation_logo_dark_text_transparent.png"
+                            alt="Sewaam Foundation"
+                            className="mg-sticker-img"
+                        />
+                    </div>
+
+                    {/* Big image-clipped text */}
+                    <h1 className="mg-clip-heading">
+                        Give Once.<br />
+                        Change Lives<br />
+                        Every Month.
                     </h1>
 
                     <p className="mg-hero-sub">
-                        Your regular support helps feed families, care for animals, and bring education and hope to communities in need.
+                        A small recurring gift creates more impact than a large one-time donation. Join our growing community of monthly donors who are quietly changing India — ₹100 at a time.
                     </p>
 
-                    {/* Pillars */}
-                    <div className="mg-pillars">
-                        {pillars.map((p) => (
-                            <div key={p.label} className="mg-pillar">
-                                <div className="mg-pillar-icon">{p.icon}</div>
-                                <span style={{ whiteSpace: "pre-line" }}>{p.label}</span>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Bottom CTA pill */}
-                    <div className="mg-hero-cta-pill">
-                        <span>✨</span>
-                        A Small Monthly Contribution Can Change a Life.
-                        <span>✨</span>
+                    {/* Trust pills */}
+                    <div className="mg-trust-pills">
+                        <span className="mg-trust-pill">
+                            <span className="mg-pill-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                    <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
+                                </svg>
+                            </span>
+                            Pause Anytime
+                        </span>
+                        <span className="mg-trust-pill">
+                            <span className="mg-pill-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <circle cx="12" cy="8" r="6"/>
+                                    <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+                                </svg>
+                            </span>
+                            Annual 80G Certificate
+                        </span>
+                        <span className="mg-trust-pill">
+                            <span className="mg-pill-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <ellipse cx="12" cy="6" rx="8" ry="3"/>
+                                    <path d="M4 6v4c0 1.657 3.582 3 8 3s8-1.343 8-3V6"/>
+                                    <path d="M4 10v4c0 1.657 3.582 3 8 3s8-1.343 8-3v-4"/>
+                                </svg>
+                            </span>
+                            Zero Hidden Fees
+                        </span>
                     </div>
                 </div>
 
@@ -186,37 +269,6 @@ export default function MonthlyGiving() {
                     <p className="mg-form-card-sub">Choose a cause and make a lasting difference, one month at a time.</p>
 
                     <form onSubmit={handleSubmit} className="mg-form" noValidate>
-
-                        {/* Campaign selector */}
-                        <div className="mg-field">
-                            <label className="mg-label">Choose a Monthly Campaign <span className="mg-required">*</span></label>
-                            <div className="mg-dropdown-wrap">
-                                <button
-                                    type="button"
-                                    className="mg-dropdown-btn"
-                                    onClick={() => setDropdownOpen(!dropdownOpen)}
-                                >
-                                    <span>{selectedCampaign?.title || "Select a campaign…"}</span>
-                                    <svg className={`mg-dropdown-icon ${dropdownOpen ? "open" : ""}`} width="18" height="18" viewBox="0 0 24 24" fill="none">
-                                        <path d="M19 9L12 16L5 9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                                    </svg>
-                                </button>
-                                {dropdownOpen && (
-                                    <ul className="mg-dropdown-list">
-                                        {campaigns.map((c) => (
-                                            <li
-                                                key={c._id}
-                                                className={`mg-dropdown-item ${selectedCampaign?._id === c._id ? "active" : ""}`}
-                                                onClick={() => { setSelectedCampaign(c); setDropdownOpen(false); }}
-                                            >
-                                                <span>{c.title}</span>
-                                                {selectedCampaign?._id === c._id && <span className="mg-check">✓</span>}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
-                            </div>
-                        </div>
 
                         {/* Amount */}
                         <div className="mg-field">
@@ -265,6 +317,42 @@ export default function MonthlyGiving() {
                             <input type="tel" name="phone" className="mg-input" placeholder="Enter 10 digit mobile number" maxLength={10} value={form.phone} onChange={handleFormChange} />
                         </div>
 
+                        {/* 80G Certificate Toggle */}
+                        <div className="mg-80g-wrap">
+                            <label className="mg-80g-toggle">
+                                <input
+                                    type="checkbox"
+                                    checked={want80G}
+                                    onChange={(e) => {
+                                        setWant80G(e.target.checked);
+                                        if (!e.target.checked) setPanNumber("");
+                                    }}
+                                    className="mg-80g-checkbox-input"
+                                />
+                                <span className={`mg-80g-circle${want80G ? " checked" : ""}`} aria-hidden="true">
+                                    {want80G && (
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                            <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                    )}
+                                </span>
+                                <span className="mg-80g-text">I Want An 80G Tax Exemption Certificate</span>
+                            </label>
+
+                            {want80G && (
+                                <div className="mg-pan-reveal">
+                                    <input
+                                        type="text"
+                                        placeholder="ENTER PAN NUMBER (REQUIRED FOR 80G) *"
+                                        value={panNumber}
+                                        maxLength={10}
+                                        className="mg-pan-input"
+                                        onChange={(e) => setPanNumber(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))}
+                                    />
+                                </div>
+                            )}
+                        </div>
+
                         {/* Authorise */}
                         <label className="mg-authorize">
                             <input type="checkbox" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} className="mg-checkbox" />
@@ -283,74 +371,25 @@ export default function MonthlyGiving() {
                 </div>
             </section>
 
-            {/* ══ HOW IT WORKS ══ */}
-            <section className="mg-how-section">
+            {/* ══ WHY DONATE TO SEWAAM FOUNDATION ══ */}
+            <section className="mg-why-donate-section">
                 <div className="mg-container">
-                    <p className="mg-eyebrow">SIMPLE MONTHLY GIVING</p>
-                    <h2 className="mg-how-title">How Monthly Giving Works</h2>
-                    <div className="mg-steps-grid">
-                        {steps.map((s) => (
-                            <div key={s.num} className="mg-step-card">
-                                <div className="mg-step-top">
-                                    <div className="mg-step-icon">{s.icon}</div>
-                                    <span className="mg-step-num">{s.num}</span>
+                    <h2 className="mg-why-donate-title">Why Donate to Sewaam Foundation</h2>
+                    <div className="mg-why-donate-grid">
+                        {WHY_DONATE_CARDS.map((card) => (
+                            <div key={card.title} className="mg-why-donate-card">
+                                <div className="mg-wd-halo" aria-hidden="true">
+                                    <div className="mg-wd-circle">{card.icon}</div>
                                 </div>
-                                <h3 className="mg-step-title">{s.title}</h3>
-                                <p className="mg-step-desc">{s.desc}</p>
+                                <h3 className="mg-wd-label">{card.title}</h3>
                             </div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* ══ WHY GIVE MONTHLY ══ */}
-            <section className="mg-why-section">
-                <div className="mg-why-grid">
-                    {/* Left: image */}
-                    <div className="mg-why-img-wrap">
-                        <img
-                            src="/images/donate-hero.jpg"
-                            alt="Sewaam Foundation helping communities"
-                            className="mg-why-img"
-                            onError={(e) => { e.target.src = "/images/campaign-elderly.jpg"; }}
-                        />
-                        <div className="mg-why-img-badge">
-                            <p className="mg-img-badge-title">Every Month</p>
-                            <p className="mg-img-badge-sub">Steady support. Real impact.</p>
-                        </div>
-                    </div>
-
-                    {/* Right: content */}
-                    <div className="mg-why-content">
-                        <p className="mg-why-eyebrow">WHY GIVE MONTHLY?</p>
-                        <h2 className="mg-why-title">
-                            A Simple Way To Create
-                            <span className="mg-why-title--highlight">Lasting Change</span>
-                        </h2>
-                        <p className="mg-why-sub">
-                            Your recurring support helps verified causes plan care and respond consistently.
-                        </p>
-                        <div className="mg-benefits-grid">
-                            {benefits.map((b) => (
-                                <div key={b.title} className="mg-benefit-item">
-                                    <div className="mg-benefit-icon">✓</div>
-                                    <div>
-                                        <h4 className="mg-benefit-title">{b.title}</h4>
-                                        <p className="mg-benefit-desc">{b.desc}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                        <a
-                            href="#"
-                            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                            className="mg-start-btn"
-                        >
-                            Start Monthly Giving &nbsp;→
-                        </a>
-                    </div>
-                </div>
-            </section>
+            {/* ══ CTA BANNER ══ */}
+            <CtaBanner />
 
         </div>
     );

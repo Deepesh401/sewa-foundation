@@ -4,12 +4,20 @@ const { cloudinary } = require("../config/cloudinary");
 // POST /api/upload  — body: { data: "data:image/...;base64,..." }  OR multipart file
 const uploadImage = async (req, res) => {
     try {
-        // Case 1: base64 data URI sent as JSON (from admin DirectImageUploader)
+        // Case 1: base64 data URI sent as JSON (from admin DirectImageUploader / Video uploader)
         if (req.body?.data) {
-            const result = await cloudinary.uploader.upload(req.body.data, {
-                folder: req.body.folder || "sewaam/campaigns",
-                transformation: [{ width: 1200, height: 750, crop: "limit", quality: "auto" }],
-            });
+            const isVideo = typeof req.body.data === "string" && req.body.data.startsWith("data:video/");
+            const uploadOptions = isVideo
+                ? {
+                    folder: req.body.folder || "sewaam/videos",
+                    resource_type: "video",
+                }
+                : {
+                    folder: req.body.folder || "sewaam/campaigns",
+                    transformation: [{ width: 1200, height: 750, crop: "limit", quality: "auto" }],
+                };
+
+            const result = await cloudinary.uploader.upload(req.body.data, uploadOptions);
             return res.status(200).json({ success: true, url: result.secure_url, publicId: result.public_id });
         }
 

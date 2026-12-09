@@ -46,11 +46,11 @@
     flex: 1;
     justify-content: center;
     border: 1.5px solid #2d7a1f;
-    border-radius: 8px;
+    border-radius: 999px;
     padding: 6px 14px;
     max-width: fit-content;
     margin: 0 auto;
-    background: rgba(45,122,31,0.03);
+    background: rgba(45, 122, 31, 0.03);
 }
 
 .site-nav-link {
@@ -77,29 +77,37 @@
     display: none;
 }
 
-.site-nav-link:hover { 
+.site-nav-link:hover {
     color: #2d7a1f;
     border: 1.5px solid #2d7a1f;
     border-radius: 6px;
     padding: 4px 10px;
-    background: rgba(45,122,31,0.06);
+    background: rgba(45, 122, 31, 0.06);
 }
-.site-nav-link:hover::after { opacity: 0; }
 
-.site-nav-link.active { 
-    color: #ffffff; 
+.site-nav-link:hover::after {
+    opacity: 0;
+}
+
+.site-nav-link.active {
+    color: #2d7a1f;
     font-weight: 700;
-    border: 1.5px solid #2d7a1f;
-    border-radius: 6px;
+    border: none;
+    border-radius: 0;
     padding: 5px 14px;
-    background: #2d7a1f;
-    box-shadow: 0 2px 8px rgba(45,122,31,0.3);
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 2.5px solid #2d7a1f;
 }
 
-.site-nav-link.active::after { display: none; }
+.site-nav-link.active::after {
+    display: none;
+}
 
 /* ── About Us dropdown ──────────────────────────────────────── */
-.site-nav-dropdown-wrap { position: relative; }
+.site-nav-dropdown-wrap {
+    position: relative;
+}
 
 .dropdown-chevron-svg {
     flex-shrink: 0;
@@ -107,7 +115,9 @@
     color: #666;
 }
 
-.dropdown-chevron-svg.rotated { transform: rotate(180deg); }
+.dropdown-chevron-svg.rotated {
+    transform: rotate(180deg);
+}
 
 .site-nav-dropdown-menu {
     position: absolute;
@@ -118,7 +128,7 @@
     background: #ffffff;
     border: 1px solid #edf0e8;
     border-radius: 14px;
-    box-shadow: 0 14px 35px rgba(20,28,23,0.12);
+    box-shadow: 0 14px 35px rgba(20, 28, 23, 0.12);
     padding: 6px;
     z-index: 200;
 }
@@ -135,7 +145,10 @@
     white-space: nowrap;
 }
 
-.dropdown-item:hover { background: #f3f6ee; color: #407a12; }
+.dropdown-item:hover {
+    background: #f3f6ee;
+    color: #407a12;
+}
 
 /* ── Right actions ──────────────────────────────────────────── */
 .site-navbar-actions {
@@ -169,12 +182,12 @@
     color: #2b3530;
 }
 
-/* Orange Donate Now button */
+/* Green Donate Now button */
 .navbar-donate-pill-btn {
     height: 46px;
-    padding: 0 22px;
-    border-radius: 8px;
-    background: #e60023;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: #15803d;
     color: #ffffff;
     font-size: 15px;
     font-weight: 700;
@@ -182,22 +195,22 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    box-shadow: 0 4px 0 #9e0018;
+    box-shadow: 0 4px 0 #0d5c2a;
     transition: background 180ms, transform 180ms, box-shadow 180ms;
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 .navbar-donate-pill-btn:hover {
-    background: #c8001f;
+    background: #166534;
     transform: translateY(-1px);
     color: #ffffff;
 }
 
 .navbar-donate-pill-btn:active {
-    background: #9e0018;
+    background: #0d5c2a;
     transform: translateY(3px);
-    box-shadow: 0 1px 0 #9e0018;
+    box-shadow: 0 1px 0 #0d5c2a;
     color: #ffffff;
 }
 
@@ -206,7 +219,7 @@
     border-top: 1px solid #edf0e8;
     background: #ffffff;
     padding: 14px 24px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
 }
 
 .site-search-inner {
@@ -231,7 +244,9 @@
     min-width: 0;
 }
 
-.site-search-input::placeholder { color: #849087; }
+.site-search-input::placeholder {
+    color: #849087;
+}
 
 .site-search-go {
     background: none;
@@ -243,7 +258,9 @@
     transition: opacity 150ms;
 }
 
-.site-search-go:hover { opacity: 0.75; }
+.site-search-go:hover {
+    opacity: 0.75;
+}
 
 .site-search-close {
     background: none;
@@ -255,7 +272,9 @@
     padding: 2px 4px;
 }
 
-.site-search-close:hover { color: #e60023; }
+.site-search-close:hover {
+    color: #e60023;
+}
 
 /* ── Mobile hamburger ───────────────────────────────────────── */
 .mobile-hamburger-btn {
@@ -281,18 +300,31 @@
     transition: all 0.22s ease;
 }
 
-.mobile-hamburger-btn .bar.open:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.mobile-hamburger-btn .bar.open:nth-child(2) { opacity: 0; }
-.mobile-hamburger-btn .bar.open:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.mobile-hamburger-btn .bar.open:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
 
-.mobile-donate-btn { display: none; }
+.mobile-hamburger-btn .bar.open:nth-child(2) {
+    opacity: 0;
+}
+
+.mobile-hamburger-btn .bar.open:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
+.mobile-donate-btn {
+    display: none;
+}
 
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 1100px) {
-    .site-nav-links { gap: 18px; }
+    .site-nav-links {
+        gap: 18px;
+    }
 }
 
 @media (max-width: 960px) {
+
     /* Hide desktop nav & circle icon btns */
     .site-nav-links {
         position: fixed;
@@ -308,13 +340,22 @@
         display: none;
         overflow-y: auto;
         border-top: 1px solid #edf0e8;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
     }
 
-    .site-nav-links.open { display: flex; }
+    .site-nav-links.open {
+        display: flex;
+    }
 
-    .site-nav-link { font-size: 16px; padding: 10px 0; width: 100%; }
-    .site-nav-link::after { display: none; }
+    .site-nav-link {
+        font-size: 16px;
+        padding: 10px 0;
+        width: 100%;
+    }
+
+    .site-nav-link::after {
+        display: none;
+    }
 
     .site-nav-dropdown-menu {
         position: static;
@@ -328,17 +369,24 @@
         margin-top: 4px;
     }
 
-    .dropdown-item { font-size: 14.5px; padding: 8px 10px; }
+    .dropdown-item {
+        font-size: 14.5px;
+        padding: 8px 10px;
+    }
 
-    .mobile-hamburger-btn { display: flex; }
+    .mobile-hamburger-btn {
+        display: flex;
+    }
 
-    .nav-icon-circle-btn:not(.mobile-keep) { display: none; }
+    .nav-icon-circle-btn:not(.mobile-keep) {
+        display: none;
+    }
 
     .mobile-donate-btn {
         display: block;
         width: 100%;
         text-align: center;
-        background: #ff6600;
+        background: #15803d;
         color: #ffffff;
         padding: 13px;
         border-radius: 999px;
@@ -348,13 +396,24 @@
         margin-top: 16px;
     }
 
-    .navbar-donate-pill-btn { display: none; }
+    .navbar-donate-pill-btn {
+        display: none;
+    }
 }
 
 @media (max-width: 480px) {
-    .site-navbar-container { padding: 0 16px; height: 68px; }
-    .site-navbar-logo { height: 38px; }
-    .site-nav-links { top: 68px; }
+    .site-navbar-container {
+        padding: 0 16px;
+        height: 68px;
+    }
+
+    .site-navbar-logo {
+        height: 38px;
+    }
+
+    .site-nav-links {
+        top: 68px;
+    }
 }
 
 /* ── User profile dropdown ────────────────────────────────── */
@@ -365,7 +424,7 @@
     background: #fff;
     border: 1px solid #edf0e8;
     border-radius: 14px;
-    box-shadow: 0 14px 35px rgba(20,28,23,0.12);
+    box-shadow: 0 14px 35px rgba(20, 28, 23, 0.12);
     padding: 14px;
     min-width: 200px;
     z-index: 300;
@@ -402,10 +461,16 @@
     margin-top: 2px;
 }
 
-.nav-profile-item:hover { background: #f3f6ee; color: #407a12; }
+.nav-profile-item:hover {
+    background: #f3f6ee;
+    color: #407a12;
+}
 
 .nav-profile-logout {
     color: #e60023;
 }
 
-.nav-profile-logout:hover { background: #fff0f0; color: #e60023; }
+.nav-profile-logout:hover {
+    background: #fff0f0;
+    color: #e60023;
+}
