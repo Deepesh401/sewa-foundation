@@ -55,7 +55,18 @@ export default function AuthModal({ onClose }) {
             setStep("otp");
             setResendTimer(60);
         } catch (err) {
-            setError(err.message || "Failed to send verification code. Please try again.");
+            const msg = err.message || "";
+            if (msg.toLowerCase().includes("sign up") || msg.toLowerCase().includes("no account")) {
+                setError("No account found with this email. Please Sign Up first.");
+                // Auto-switch to signup tab after a short delay
+                setTimeout(() => {
+                    setMode("signup");
+                    setStep("input");
+                    setError("");
+                }, 2500);
+            } else {
+                setError(msg || "Failed to send verification code. Please try again.");
+            }
         } finally {
             setLoading(false);
         }
@@ -130,7 +141,19 @@ export default function AuthModal({ onClose }) {
                     </button>
                 </div>
 
-                {error && <div className="auth-error">{error}</div>}
+                {error && (
+                    <div className="auth-error">
+                        {error}
+                        {error.includes("Sign Up") && (
+                            <span
+                                style={{ display: "block", marginTop: 6, fontWeight: 700, cursor: "pointer", color: "#15803d" }}
+                                onClick={() => { setMode("signup"); setStep("input"); setError(""); }}
+                            >
+                                → Click here to Sign Up
+                            </span>
+                        )}
+                    </div>
+                )}
 
                 {/* ── FLOW 1: EMAIL OTP AUTHENTICATION (DEFAULT) ── */}
                 {authMethod === "otp" ? (
