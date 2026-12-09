@@ -69,7 +69,7 @@ const getTransporter = () => {
 // ─── Primary: Brevo API | Fallback: Gmail SMTP ────────────────────────────────
 async function sendEmail({ to, subject, text, html, attachments = [] }) {
     const brevoKey = (process.env.BREVO_API_KEY || "").trim();
-    const fromEmail = (process.env.SMTP_USER || "").trim();
+    const fromEmail = (process.env.BREVO_SENDER_EMAIL || process.env.SMTP_USER || "").trim();
     const fromName = "Sewaam Foundation";
 
     // ── Try Brevo first (fast, reliable, no port issues on Railway) ──
