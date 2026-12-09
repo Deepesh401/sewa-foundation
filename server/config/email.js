@@ -1,6 +1,9 @@
 const nodemailer = require("nodemailer");
 const { generate80GReceiptPdf } = require("../utils/receiptPdf");
 
+// ─── Brevo (formerly Sendinblue) API — fast delivery, no domain verification ──
+const BREVO_API_ENDPOINT = "https://api.brevo.com/v3/smtp/email";
+
 function escapeHtml(val) {
     return String(val || "")
         .replace(/&/g, "&amp;")
@@ -40,9 +43,7 @@ function buildEmailLayout({ bodyHtml, footerNote }) {
     `;
 }
 
-// Single persistent transporter — created once, reused for all emails.
-// pool:true keeps up to 5 TCP connections open to Gmail so there's no
-// per-email TLS handshake delay.
+// ─── Gmail SMTP transporter (fallback) ────────────────────────────────────────
 let _transporter = null;
 
 const getTransporter = () => {
@@ -52,12 +53,12 @@ const getTransporter = () => {
     const pass = (process.env.SMTP_PASS || "").replace(/\s+/g, "");
 
     _transporter = nodemailer.createTransport({
-        pool: true,          // keep connections alive
-        maxConnections: 5,   // up to 5 parallel sends
-        maxMessages: 100,    // recycle connection after 100 messages
+        pool: true,
+        maxConnections: 3,
+        maxMessages: 50,
         host: "smtp.gmail.com",
-        port: 587,           // 587 STARTTLS — works on Railway (465 is often blocked)
-        secure: false,       // false = STARTTLS upgrade after connect
+        port: 587,
+        secure: false,
         auth: { user, pass },
         tls: { rejectUnauthorized: false },
     });
@@ -65,34 +66,78 @@ const getTransporter = () => {
     return _transporter;
 };
 
+// ─── Primary: Brevo API | Fallback: Gmail SMTP ────────────────────────────────
 async function sendEmail({ to, subject, text, html, attachments = [] }) {
-    const transporter = getTransporter();
+    const brevoKey = (process.env.BREVO_API_KEY || "").trim();
     const fromEmail = (process.env.SMTP_USER || "").trim();
+    const fromName = "Sewaam Foundation";
 
-    console.log(`[Email] 📤 Sending to ${to} via ${fromEmail}...`);
+    // ── Try Brevo first (fast, reliable, no port issues on Railway) ──
+    if (brevoKey) {
+        const payload = {
+            sender: { name: fromName, email: fromEmail },
+            to: [{ email: Array.isArray(to) ? to[0] : to }],
+            subject,
+            htmlContent: html,
+            textContent: text,
+        };
 
+        if (Array.isArray(attachments) && attachments.length > 0) {
+            payload.attachment = attachments.map((att) => ({
+                name: att.filename,
+                content: Buffer.isBuffer(att.content)
+                    ? att.content.toString("base64")
+                    : Buffer.from(att.content || "").toString("base64"),
+            }));
+        }
+
+        try {
+            const res = await fetch(BREVO_API_ENDPOINT, {
+                method: "POST",
+                headers: {
+                    "api-key": brevoKey,
+                    "Content-Type": "application/json",
+                    Accept: "application/json",
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (res.ok && data?.messageId) {
+                console.log(`[Email/Brevo] ✅ Sent to ${to} | MessageId: ${data.messageId}`);
+                return { success: true, provider: "brevo", messageId: data.messageId };
+            }
+
+            console.error(`[Email/Brevo] ❌ Failed: ${data?.message || `HTTP ${res.status}`}`);
+            console.warn(`[Email/Brevo] 🔄 Falling back to Gmail SMTP...`);
+        } catch (err) {
+            console.error(`[Email/Brevo] ❌ Request error: ${err.message}`);
+            console.warn(`[Email/Brevo] 🔄 Falling back to Gmail SMTP...`);
+        }
+    }
+
+    // ── Fallback: Gmail SMTP ──
+    console.log(`[Email/SMTP] 📤 Sending to ${to} via Gmail...`);
     try {
+        const transporter = getTransporter();
         const info = await transporter.sendMail({
-            from: `"Sewaam Foundation" <${fromEmail}>`,
+            from: `"${fromName}" <${fromEmail}>`,
             to,
             subject,
             text,
             html,
             attachments,
         });
-
-        console.log(`[Email] ✅ Sent to ${to} | MessageId: ${info.messageId}`);
+        console.log(`[Email/SMTP] ✅ Sent to ${to} | MessageId: ${info.messageId}`);
         return { success: true, provider: "gmail", messageId: info.messageId };
     } catch (err) {
-        console.error(`[Email] ❌ SMTP Error:`, err.message);
-        console.error(`[Email] ❌ Code: ${err.code} | Response: ${err.response}`);
+        console.error(`[Email/SMTP] ❌ Error: ${err.message} | Code: ${err.code} | Response: ${err.response}`);
         throw err;
     }
 }
 
-/**
- * Send 6-digit OTP verification email.
- */
+// ─── Send OTP Email ───────────────────────────────────────────────────────────
 const sendOtpEmail = async (toEmail, otp, purpose = "Your OTP") => {
     try {
         const cleanCode = String(otp || "").trim();
@@ -121,13 +166,9 @@ const sendOtpEmail = async (toEmail, otp, purpose = "Your OTP") => {
                 <p style="font-size: 14.5px; line-height: 1.6; color: #475569; margin: 0 0 22px;">
                     Enter the 6-digit verification code below to complete your sign in.
                 </p>
-
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto 24px;">
-                    <tr>
-                        ${otpDigits}
-                    </tr>
+                    <tr>${otpDigits}</tr>
                 </table>
-
                 <p style="font-size: 13px; line-height: 1.6; color: #64748b; margin: 0;">
                     This code expires in <strong style="color: #111827;">10 minutes</strong>.<br />
                     For your security, do not share this code with anyone.
@@ -150,9 +191,7 @@ const sendOtpEmail = async (toEmail, otp, purpose = "Your OTP") => {
     }
 };
 
-/**
- * Send personalized donation thank-you email with the official 80G PDF certificate attached.
- */
+// ─── Send Donation Thank-You Email with 80G PDF ───────────────────────────────
 const sendDonationThankYouEmail = async (donationData) => {
     try {
         const toEmail = String(donationData?.email || "").trim().toLowerCase();
@@ -166,9 +205,7 @@ const sendDonationThankYouEmail = async (donationData) => {
         const txnId = String(donationData.paymentId || donationData.transactionId || "Confirmed").trim();
         const d = donationData.createdAt ? new Date(donationData.createdAt) : new Date();
         const dateStr = (isNaN(d.getTime()) ? new Date() : d).toLocaleDateString("en-IN", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
+            day: "2-digit", month: "short", year: "numeric",
         });
 
         const pdfBuffer = await generate80GReceiptPdf({
@@ -191,7 +228,6 @@ const sendDonationThankYouEmail = async (donationData) => {
                     Your payment of <strong style="color: #15803d;">INR ${escapeHtml(fmtAmt)}</strong> towards
                     <strong>${escapeHtml(campaignTitle)}</strong> is successful.
                 </p>
-
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background: #f8faf9; border: 1px solid #e5efe9; border-radius: 12px; margin: 0; text-align: left;">
                     <tr>
                         <td style="padding: 12px 16px; border-bottom: 1px solid #e5efe9; font-size: 12.5px; color: #64748b;">Receipt No</td>
@@ -219,13 +255,11 @@ const sendDonationThankYouEmail = async (donationData) => {
             subject: `Thank you, ${donorName}! Your payment of INR ${fmtAmt} is successful`,
             text: `Thank you, ${donorName}! Your payment of INR ${fmtAmt} towards ${campaignTitle} (Receipt: ${receiptNo}) is successful. Your 80G certificate PDF is attached.`,
             html,
-            attachments: [
-                {
-                    filename: `Sewaam-80G-Receipt-${receiptNo}.pdf`,
-                    content: pdfBuffer,
-                    contentType: "application/pdf",
-                },
-            ],
+            attachments: [{
+                filename: `Sewaam-80G-Receipt-${receiptNo}.pdf`,
+                content: pdfBuffer,
+                contentType: "application/pdf",
+            }],
         });
 
         return result;
