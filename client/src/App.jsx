@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -24,11 +24,36 @@ import Footer from "./components/Footer";
 import DonationToast from "./components/DonationToast";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { Link } from "react-router-dom";
 
 import "./App.css";
 
 // Pages where Navbar & Footer should NOT appear
 const ADMIN_PATHS = ["/admin", "/admin/login", "/admin/dashboard"];
+
+// ── Floating Donate FAB ──────────────────────────────────────────────
+function DonateFAB() {
+    const location = useLocation();
+    const isAdminPage = ADMIN_PATHS.some((p) => location.pathname.startsWith(p));
+    const [visible, setVisible] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setVisible(window.scrollY > 300);
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
+    if (isAdminPage || !visible) return null;
+
+    return (
+        <Link to="/campaigns" className="donate-fab" aria-label="Donate Now">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5 2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53L12 21.35z"/>
+            </svg>
+            <span>Donate Now</span>
+        </Link>
+    );
+}
 
 function Layout() {
     const location = useLocation();
@@ -38,6 +63,7 @@ function Layout() {
         <>
             {!isAdminPage && <Navbar />}
             {!isAdminPage && <DonationToast />}
+            {!isAdminPage && <DonateFAB />}
 
             <main>
                 <Routes>
