@@ -193,15 +193,8 @@ export default function DonationSuccess() {
             }
         } catch (_) { }
 
-        // Automatically prompt to share experience after donation!
-        const timer = setTimeout(() => {
-            const hasReviewed = sessionStorage.getItem("sewaam_has_reviewed_recent");
-            if (!hasReviewed) {
-                setShowReviewModal(true);
-            }
-        }, 1400);
+        // Don't auto-open review modal — user clicks "Write Review" button to open it
 
-        return () => clearTimeout(timer);
     }, []);
 
     useEffect(() => {
@@ -278,7 +271,9 @@ export default function DonationSuccess() {
                     </p>
 
                     <p className="ds-subnote">
-                        Your 80G certificate has been sent to your email.
+                        {donation?.want80G
+                            ? "Your 80G certificate has been sent to your email."
+                            : "A confirmation has been sent to your email."}
                     </p>
 
                     {donation && (
