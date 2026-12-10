@@ -91,8 +91,32 @@ function HeroSlider() {
                             to={slide.buttonLink || "/donate"}
                             className="hero-slider-btn hero-slider-btn--primary"
                         >
-                            {slide.buttonLabel || "Donate Now"} →
+                            {slide.buttonLabel || "Donate Now"} ♥
                         </Link>
+                        <Link to="/monthly-giving" className="hero-slider-btn hero-slider-btn--outline">
+                            Give Monthly →
+                        </Link>
+                    </div>
+
+                    {/* Social proof row */}
+                    <div className="hero-social-proof">
+                        <div className="hero-avatars">
+                            <img src="/images/hero-volunteer-dog.png" alt="donor" className="hero-avatar" />
+                            <img src="/images/campaign-child-education.jpg" alt="donor" className="hero-avatar" />
+                            <img src="/images/campaign-elderly.jpg" alt="donor" className="hero-avatar" />
+                            <img src="/images/hero-banner.jpg" alt="donor" className="hero-avatar" />
+                        </div>
+                        <div className="hero-proof-text">
+                            <div className="hero-proof-stars">
+                                {[1,2,3,4,5].map(i => (
+                                    <svg key={i} width="14" height="14" viewBox="0 0 24 24" fill={i <= 4 ? "#f5a623" : "#f5a623"} stroke="none">
+                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                    </svg>
+                                ))}
+                                <span className="hero-proof-rating">4.9/5</span>
+                            </div>
+                            <p className="hero-proof-label">Trusted by 12,400+ donors across India</p>
+                        </div>
                     </div>
                 </div>
 
