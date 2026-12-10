@@ -383,7 +383,14 @@
     color: #c90020;
 }
 
-/* Layout Slider Track: Featured Campaigns */
+/* Overlay arrows — hidden by default, only shown on mobile */
+.campaigns-nav-overlay {
+    display: none;
+}
+
+.featured-cards-track-wrap {
+    position: relative;
+}
 .featured-cards-grid {
     display: grid;
     grid-auto-flow: column;
@@ -828,7 +835,7 @@
         position: relative;
     }
 
-    /* Show only the overlay arrows on mobile */
+    /* Show overlay arrows only on mobile */
     .campaigns-nav-overlay {
         display: inline-flex !important;
         position: absolute;
