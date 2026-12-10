@@ -208,13 +208,15 @@ const sendDonationThankYouEmail = async (donationData) => {
             day: "2-digit", month: "short", year: "numeric",
         });
 
-        const pdfBuffer = await generate80GReceiptPdf({
-            ...donationData,
-            donorName,
-            campaignTitle,
-            receiptNumber: receiptNo,
-            paymentId: txnId,
-        });
+        const pdfBuffer = donationData.want80G
+            ? await generate80GReceiptPdf({
+                ...donationData,
+                donorName,
+                campaignTitle,
+                receiptNumber: receiptNo,
+                paymentId: txnId,
+            })
+            : null;
 
         const html = buildEmailLayout({
             bodyHtml: `
@@ -253,13 +255,13 @@ const sendDonationThankYouEmail = async (donationData) => {
         const result = await sendEmail({
             to: toEmail,
             subject: `Thank you, ${donorName}! Your payment of INR ${fmtAmt} is successful`,
-            text: `Thank you, ${donorName}! Your payment of INR ${fmtAmt} towards ${campaignTitle} (Receipt: ${receiptNo}) is successful. Your 80G certificate PDF is attached.`,
+            text: `Thank you, ${donorName}! Your payment of INR ${fmtAmt} towards ${campaignTitle} (Receipt: ${receiptNo}) is successful.${pdfBuffer ? " Your 80G certificate PDF is attached." : ""}`,
             html,
-            attachments: [{
+            attachments: pdfBuffer ? [{
                 filename: `Sewaam-80G-Receipt-${receiptNo}.pdf`,
                 content: pdfBuffer,
                 contentType: "application/pdf",
-            }],
+            }] : [],
         });
 
         return result;

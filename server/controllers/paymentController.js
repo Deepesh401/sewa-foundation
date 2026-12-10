@@ -166,6 +166,7 @@ const verifyPayment = async (req, res) => {
                     receiptNumber: donation.receiptNumber,
                     paymentId: donation.paymentId,
                     panNumber: donation.panNumber,
+                    want80G: donation.want80G,
                     createdAt: donation.createdAt,
                 }).catch((err) => {
                     console.error("Thank-you email dispatch error:", err.message);
