@@ -43,7 +43,7 @@ const createOrder = async (req, res) => {
             message:   message ? String(message).trim() : "",
             isAnonymous: Boolean(isAnonymous),
             panNumber: panNumber ? String(panNumber).trim().toUpperCase() : "",
-            want80G: Boolean(want80G || panNumber),
+            want80G: Boolean(want80G),
             paymentStatus: "Pending",
         });
 
