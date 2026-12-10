@@ -1031,6 +1031,16 @@
     margin-left: 0;
 }
 
+.hero-avatar-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
 .hero-proof-text {
     display: flex;
     flex-direction: column;

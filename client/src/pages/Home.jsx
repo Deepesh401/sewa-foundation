@@ -101,15 +101,17 @@ function HeroSlider() {
                     {/* Social proof row */}
                     <div className="hero-social-proof">
                         <div className="hero-avatars">
-                            <img src="/images/hero-volunteer-dog.png" alt="donor" className="hero-avatar" />
-                            <img src="/images/campaign-child-education.jpg" alt="donor" className="hero-avatar" />
-                            <img src="/images/campaign-elderly.jpg" alt="donor" className="hero-avatar" />
-                            <img src="/images/hero-banner.jpg" alt="donor" className="hero-avatar" />
+                            {["P", "R", "A", "M"].map((letter, i) => (
+                                <div key={i} className="hero-avatar hero-avatar-initials"
+                                    style={{ background: ["#15803d","#e8630a","#1e3a5f","#7c3aed"][i] }}>
+                                    {letter}
+                                </div>
+                            ))}
                         </div>
                         <div className="hero-proof-text">
                             <div className="hero-proof-stars">
                                 {[1,2,3,4,5].map(i => (
-                                    <svg key={i} width="14" height="14" viewBox="0 0 24 24" fill={i <= 4 ? "#f5a623" : "#f5a623"} stroke="none">
+                                    <svg key={i} width="14" height="14" viewBox="0 0 24 24" fill="#f5a623" stroke="none">
                                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                                     </svg>
                                 ))}
