@@ -143,7 +143,7 @@ export default function AdminLogin() {
                 sessionStorage.setItem("admin_name", data.name || (roleMode === "super_admin" ? "Super Admin" : "Staff Admin"));
                 sessionStorage.setItem("admin_email", data.email || enteredEmail);
                 sessionStorage.setItem("admin_permissions", JSON.stringify(data.permissions || (roleMode === "super_admin" ? ["all"] : [])));
-                navigate("/admin/dashboard", { replace: true });
+                navigate("/sewaam-mgmt/dashboard", { replace: true });
                 setLoading(false);
                 return;
             } else {
@@ -174,7 +174,7 @@ export default function AdminLogin() {
                 sessionStorage.setItem("admin_email", enteredEmail);
                 sessionStorage.setItem("admin_permissions", JSON.stringify(found ? found.permissions : []));
             }
-            navigate("/admin/dashboard", { replace: true });
+            navigate("/sewaam-mgmt/dashboard", { replace: true });
             setLoading(false);
             return;
         }
@@ -205,7 +205,7 @@ export default function AdminLogin() {
                 sessionStorage.setItem("admin_name", "Super Admin");
                 sessionStorage.setItem("admin_email", enteredEmail);
                 sessionStorage.setItem("admin_permissions", JSON.stringify(["all"]));
-                navigate("/admin/dashboard", { replace: true });
+                navigate("/sewaam-mgmt/dashboard", { replace: true });
                 setLoading(false);
                 return;
             }
@@ -223,7 +223,7 @@ export default function AdminLogin() {
                     sessionStorage.setItem("admin_name", data.name || "Super Admin");
                     sessionStorage.setItem("admin_email", data.email || enteredEmail);
                     sessionStorage.setItem("admin_permissions", JSON.stringify(["all"]));
-                    navigate("/admin/dashboard", { replace: true });
+                    navigate("/sewaam-mgmt/dashboard", { replace: true });
                     setLoading(false);
                     return;
                 }
@@ -251,7 +251,7 @@ export default function AdminLogin() {
             sessionStorage.setItem("admin_name", foundStaff.name);
             sessionStorage.setItem("admin_email", foundStaff.email);
             sessionStorage.setItem("admin_permissions", JSON.stringify(foundStaff.permissions || []));
-            navigate("/admin/dashboard", { replace: true });
+            navigate("/sewaam-mgmt/dashboard", { replace: true });
             setLoading(false);
             return;
         }
@@ -269,7 +269,7 @@ export default function AdminLogin() {
                 sessionStorage.setItem("admin_name", data.name || "Staff Admin");
                 sessionStorage.setItem("admin_email", data.email || enteredEmail);
                 sessionStorage.setItem("admin_permissions", JSON.stringify(data.permissions || []));
-                navigate("/admin/dashboard", { replace: true });
+                navigate("/sewaam-mgmt/dashboard", { replace: true });
                 setLoading(false);
                 return;
             }

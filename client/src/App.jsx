@@ -29,7 +29,7 @@ import { Link } from "react-router-dom";
 import "./App.css";
 
 // Pages where Navbar & Footer should NOT appear
-const ADMIN_PATHS = ["/admin", "/admin/login", "/admin/dashboard"];
+const ADMIN_PATHS = ["/sewaam-mgmt", "/sewaam-mgmt/login", "/sewaam-mgmt/dashboard"];
 
 // ── Floating Donate FAB ──────────────────────────────────────────────
 function DonateFAB() {
@@ -83,17 +83,21 @@ function Layout() {
                     <Route path="/donate" element={<Navigate to="/campaigns" replace />} />
                     <Route path="/donation-success" element={<DonationSuccess />} />
 
-                    {/* Admin — no navbar/footer */}
-                    <Route path="/admin" element={<AdminLogin />} />
-                    <Route path="/admin/login" element={<AdminLogin />} />
+                    {/* Admin — secret URL, no navbar/footer */}
+                    <Route path="/sewaam-mgmt" element={<AdminLogin />} />
+                    <Route path="/sewaam-mgmt/login" element={<AdminLogin />} />
                     <Route
-                        path="/admin/dashboard"
+                        path="/sewaam-mgmt/dashboard"
                         element={
                             <ProtectedRoute>
                                 <AdminDashboard />
                             </ProtectedRoute>
                         }
                     />
+
+                    {/* OLD admin URL → 404 to block normal users */}
+                    <Route path="/admin" element={<AccessDenied />} />
+                    <Route path="/admin/*" element={<AccessDenied />} />
 
                     {/* Access Denied */}
                     <Route path="/access-denied" element={<AccessDenied />} />

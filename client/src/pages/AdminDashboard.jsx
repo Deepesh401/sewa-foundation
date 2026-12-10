@@ -255,7 +255,7 @@ export default function AdminDashboard() {
     // Guard — redirect if not logged in
     useEffect(() => {
         if (!sessionStorage.getItem("admin_auth")) {
-            navigate("/admin", { replace: true });
+            navigate("/sewaam-mgmt", { replace: true });
         }
     }, [navigate]);
 
@@ -272,7 +272,7 @@ export default function AdminDashboard() {
         sessionStorage.removeItem("admin_name");
         sessionStorage.removeItem("admin_email");
         sessionStorage.removeItem("admin_permissions");
-        navigate("/admin", { replace: true });
+        navigate("/sewaam-mgmt", { replace: true });
     };
 
     return (
