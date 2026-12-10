@@ -1025,6 +1025,7 @@
     object-fit: cover;
     margin-left: -10px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    flex-shrink: 0;
 }
 
 .hero-avatars .hero-avatar:first-child {
@@ -1039,6 +1040,16 @@
     font-size: 13px;
     font-weight: 800;
     flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    margin-left: -10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.hero-avatars .hero-avatar-initials:first-child {
+    margin-left: 0;
 }
 
 .hero-proof-text {
