@@ -182,6 +182,25 @@ export default function Navbar() {
                                     <div className="nav-profile-name">{user.name}</div>
                                     <div className="nav-profile-email">{user.email}</div>
                                     <hr style={{ margin: "8px 0", border: "none", borderTop: "1px solid #eee" }} />
+
+                                    {/* Admin Panel link — only for admin emails */}
+                                    {[
+                                        import.meta.env.VITE_ADMIN_EMAIL,
+                                        import.meta.env.VITE_ADMIN_EMAIL_2,
+                                    ].filter(Boolean).map(e => e.toLowerCase()).includes(user.email?.toLowerCase()) && (
+                                        <Link
+                                            to="/sewaam-mgmt"
+                                            className="nav-profile-item"
+                                            style={{ color: "#15803d", fontWeight: 700 }}
+                                            onClick={() => setProfileOpen(false)}
+                                        >
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: "8px", verticalAlign: "middle" }}>
+                                                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                                            </svg>
+                                            Admin Panel
+                                        </Link>
+                                    )}
+
                                     <Link to="/my-donations" className="nav-profile-item" onClick={() => setProfileOpen(false)}>
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: "8px", verticalAlign: "middle" }}>
                                             <path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
