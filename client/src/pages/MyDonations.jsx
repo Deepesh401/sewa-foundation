@@ -3,52 +3,75 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getLocalDonations } from "../services/api";
 import { Receipt80G } from "./DonationSuccess";
-import "./MyDonations.css";
+
+import {
+    Avatar, Badge, Box, Button, Center, Code, Container,
+    Divider, Group, Loader, Paper, PasswordInput, SimpleGrid,
+    Stack, Table, Text, TextInput, ThemeIcon, Title, Tooltip,
+    Pagination, ScrollArea, Tabs,
+} from "@mantine/core";
+import {
+    IconHeart, IconActivity, IconFileText, IconCalendar,
+    IconSettings, IconWorld, IconLogout, IconSearch,
+    IconDownload, IconArrowRight, IconUser,
+} from "@tabler/icons-react";
 
 const PAGE_SIZE = 8;
 
+/* ── Stat Card ── */
+function KpiCard({ icon, label, value, meta, color }) {
+    return (
+        <Paper radius="lg" p={{ base: "sm", sm: "lg" }} withBorder>
+            <Stack gap={4} align="flex-start">
+                <ThemeIcon variant="light" color={color} size={{ base: 36, sm: 44 }} radius="xl">
+                    {icon}
+                </ThemeIcon>
+                <Text size="xs" c="dimmed" fw={500} tt="uppercase" lts={0.5} lineClamp={1}>{label}</Text>
+                <Text size={{ base: "md", sm: "xl" }} fw={800} lh={1.2}>{value}</Text>
+                {meta && <Text size="xs" c="dimmed">{meta}</Text>}
+            </Stack>
+        </Paper>
+    );
+}
+
 export default function MyDonations() {
-    const { user, logout, getMyDonations, updateProfile, loading: authLoading } = useAuth();
+    const { user, logout, getMyDonations, updateProfile, updatePassword, loading: authLoading } = useAuth();
     const [donations, setDonations] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedReceipt, setSelectedReceipt] = useState(null);
-    const [activeTab, setActiveTab] = useState("donations"); // "donations" | "settings"
+    const [activeTab, setActiveTab] = useState("donations");
     const [searchQuery, setSearchQuery] = useState("");
-    const [filter80G, setFilter80G] = useState("all"); // "all" | "80g"
+    const [filter80G, setFilter80G] = useState("all");
     const [page, setPage] = useState(1);
     const navigate = useNavigate();
 
-    // Profile update state
     const [profileName, setProfileName] = useState("");
     const [profilePhone, setProfilePhone] = useState("");
-    const [isEditingName, setIsEditingName] = useState(false);
-    const [isEditingPhone, setIsEditingPhone] = useState(false);
     const [profLoading, setProfLoading] = useState(false);
     const [profMsg, setProfMsg] = useState({ type: "", text: "" });
+    const [currentPass, setCurrentPass] = useState("");
+    const [newPass, setNewPass] = useState("");
+    const [confirmPass, setConfirmPass] = useState("");
+    const [passLoading, setPassLoading] = useState(false);
+    const [passMsg, setPassMsg] = useState({ type: "", text: "" });
 
     useEffect(() => {
-        if (user?.name) {
-            setProfileName(user.name);
-        }
-        if (user?.phone) {
-            setProfilePhone(user.phone);
-        }
+        if (user?.name) setProfileName(user.name);
+        if (user?.phone) setProfilePhone(user.phone);
     }, [user]);
 
     const loadDonations = async () => {
         setLoading(true);
         const local = getLocalDonations(user?.email);
-
         try {
             const apiDonations = await getMyDonations();
             if (Array.isArray(apiDonations) && apiDonations.length > 0) {
                 const merged = [...apiDonations];
                 for (const loc of local) {
-                    const match = merged.some(
-                        (a) =>
-                            (loc.receiptNo && a.receiptNo === loc.receiptNo) ||
-                            (loc.transactionId && a.transactionId === loc.transactionId) ||
-                            a._id === loc._id
+                    const match = merged.some((a) =>
+                        (loc.receiptNo && a.receiptNo === loc.receiptNo) ||
+                        (loc.transactionId && a.transactionId === loc.transactionId) ||
+                        a._id === loc._id
                     );
                     if (!match) merged.push(loc);
                 }
@@ -56,46 +79,29 @@ export default function MyDonations() {
                 setLoading(false);
                 return;
             }
-        } catch (_) { }
-
+        } catch (_) {}
         setDonations(local);
         setLoading(false);
     };
 
     useEffect(() => {
-        if (!authLoading && !user) {
-            navigate("/");
-            return;
-        }
-        if (user) {
-            loadDonations();
-        }
+        if (!authLoading && !user) { navigate("/"); return; }
+        if (user) loadDonations();
     }, [user, authLoading]);
 
     useEffect(() => {
         if (!selectedReceipt) return;
-        const onKeyDown = (e) => {
-            if (e.key === "Escape") setSelectedReceipt(null);
-        };
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
+        const onKey = (e) => { if (e.key === "Escape") setSelectedReceipt(null); };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
     }, [selectedReceipt]);
 
     const formatDateTime = (rawDate) => {
         if (!rawDate) return { dateStr: "Recent", timeStr: "" };
         const d = new Date(rawDate);
         if (isNaN(d.getTime())) return { dateStr: String(rawDate), timeStr: "" };
-
-        const dateStr = d.toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-        });
-        const timeStr = d.toLocaleTimeString("en-IN", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-        });
+        const dateStr = d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+        const timeStr = d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
         return { dateStr, timeStr };
     };
 
@@ -139,584 +145,352 @@ export default function MyDonations() {
     const handlePrintModal = () => {
         const printContent = document.getElementById("receipt-80g");
         if (!printContent) return;
-
         const win = window.open("", "_blank", "width=850,height=1000");
-        win.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta charset="UTF-8" />
-                <title>80G Consolidated Tax Exempt Receipt — Sewaam Foundation</title>
-                <style>
-                    * { box-sizing: border-box; margin: 0; padding: 0; }
-                    body {
-                        background: #ffffff;
-                        font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif;
-                        display: flex;
-                        justify-content: center;
-                        align-items: center;
-                        min-height: 100vh;
-                        padding: 20px;
-                    }
-                    @page {
-                        size: A4 portrait;
-                        margin: 10mm;
-                    }
-                    @media print {
-                        body {
-                            padding: 0;
-                            -webkit-print-color-adjust: exact !important;
-                            print-color-adjust: exact !important;
-                        }
-                        #receipt-80g {
-                            width: 100% !important;
-                            max-width: 100% !important;
-                            border: 14px solid #86b834 !important;
-                            box-shadow: none !important;
-                        }
-                    }
-                </style>
-            </head>
-            <body>
-                ${printContent.outerHTML}
-            </body>
-            </html>
-        `);
+        win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>80G Receipt</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{background:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;padding:20px;}@page{size:A4;margin:10mm;}@media print{body{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}#receipt-80g{width:100%!important;border:14px solid #86b834!important;box-shadow:none!important;}}</style></head><body>${printContent.outerHTML}</body></html>`);
         win.document.close();
         win.focus();
         setTimeout(() => { win.print(); }, 500);
     };
 
-
-
     const handleProfileSubmit = async (e) => {
         e.preventDefault();
         setProfMsg({ type: "", text: "" });
-
-        if (!profileName.trim()) {
-            setProfMsg({ type: "error", text: "Name cannot be empty." });
-            return;
-        }
-
-        if (profilePhone && !/^\d{10}$/.test(profilePhone.replace(/\s/g, ""))) {
-            setProfMsg({ type: "error", text: "Please enter a valid 10-digit phone number." });
-            return;
-        }
-
+        if (!profileName.trim()) { setProfMsg({ type: "error", text: "Name cannot be empty." }); return; }
         setProfLoading(true);
         try {
             await updateProfile(profileName.trim(), profilePhone.trim());
             setProfMsg({ type: "success", text: "Profile updated successfully!" });
-            setIsEditingName(false);
-            setIsEditingPhone(false);
         } catch (err) {
             setProfMsg({ type: "error", text: err.message || "Failed to update profile." });
-        } finally {
-            setProfLoading(false);
-        }
+        } finally { setProfLoading(false); }
+    };
+
+    const handlePasswordSubmit = async (e) => {
+        e.preventDefault();
+        setPassMsg({ type: "", text: "" });
+        if (!currentPass) { setPassMsg({ type: "error", text: "Enter your current password." }); return; }
+        if (newPass.length < 6) { setPassMsg({ type: "error", text: "Min 6 characters." }); return; }
+        if (newPass !== confirmPass) { setPassMsg({ type: "error", text: "Passwords do not match." }); return; }
+        setPassLoading(true);
+        try {
+            await updatePassword(currentPass, newPass);
+            setPassMsg({ type: "success", text: "Password changed!" });
+            setCurrentPass(""); setNewPass(""); setConfirmPass("");
+        } catch (err) {
+            setPassMsg({ type: "error", text: err.message || "Failed." });
+        } finally { setPassLoading(false); }
     };
 
     if (authLoading || loading) {
         return (
-            <div className="my-donations-loading">
-                <div className="my-donations-spinner" />
-                <p>Loading your donor portal…</p>
-            </div>
+            <Center mih="70vh">
+                <Stack align="center" gap="sm">
+                    <Loader color="forest" size="lg" />
+                    <Text c="dimmed" size="sm">Loading your donor portal…</Text>
+                </Stack>
+            </Center>
         );
     }
 
     const userInitial = (user?.name || "S").trim().charAt(0).toUpperCase();
 
-    return (
-        <div className="donor-dash-page">
-            <div className="donor-dash-container">
+    /* ── Donations content (shared between sidebar layout & mobile tabs) ── */
+    const DonationsContent = (
+        <>
+            <Group justify="space-between" align="flex-start" mb={16} wrap="wrap" gap="sm">
+                <Box>
+                    <Title order={3} fw={700}>My Giving History</Title>
+                    <Text size="xs" c="dimmed">
+                        Showing {filteredDonations.length} of {donations.length} record{donations.length === 1 ? "" : "s"}
+                    </Text>
+                </Box>
+                {donations.length > 0 && (
+                    <Group gap="sm" wrap="wrap">
+                        <TextInput
+                            placeholder="Search campaign or ID…"
+                            leftSection={<IconSearch size={14} />}
+                            size="sm"
+                            radius="xl"
+                            value={searchQuery}
+                            onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
+                            style={{ width: "100%", maxWidth: 240 }}
+                        />
+                        <Button.Group>
+                            <Button size="sm" radius="xl" variant={filter80G === "all" ? "filled" : "default"} color="forest"
+                                onClick={() => { setFilter80G("all"); setPage(1); }}>All</Button>
+                            <Button size="sm" radius="xl" variant={filter80G === "80g" ? "filled" : "default"} color="forest"
+                                onClick={() => { setFilter80G("80g"); setPage(1); }}>80G Only</Button>
+                        </Button.Group>
+                    </Group>
+                )}
+            </Group>
 
-                {/* ── Clean Portal Header ── */}
-                <header className="donor-portal-header">
-                    <div>
-                        <span className="donor-portal-kicker">DONOR PORTAL</span>
-                        <h1 className="donor-portal-title">
-                            Welcome back, <span>{user?.name || "Supporter"}</span>
-                        </h1>
-                        <p className="donor-portal-subtitle">
-                            Track your contributions, download 80G tax receipts, and manage your donor profile.
-                        </p>
-                    </div>
-                    <Link to="/campaigns" className="donor-header-cta">
-                        Donate to a Cause →
-                    </Link>
-                </header>
-
-                {/* ── Impact Summary KPI Cards ── */}
-                <section className="donor-kpi-grid" aria-label="Donation summary">
-                    <div className="donor-kpi-card">
-                        <span className="donor-kpi-icon donor-kpi-icon--green" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                            </svg>
-                        </span>
-                        <div>
-                            <span className="donor-kpi-label">Total Contributed</span>
-                            <strong className="donor-kpi-value">
-                                ₹{stats.totalAmount.toLocaleString("en-IN")}
-                            </strong>
-                        </div>
-                    </div>
-
-                    <div className="donor-kpi-card">
-                        <span className="donor-kpi-icon donor-kpi-icon--amber" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
-                            </svg>
-                        </span>
-                        <div>
-                            <span className="donor-kpi-label">Total Contributions</span>
-                            <strong className="donor-kpi-value">{stats.count} Gifts</strong>
-                        </div>
-                    </div>
-
-                    <div className="donor-kpi-card">
-                        <span className="donor-kpi-icon donor-kpi-icon--slate" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                <polyline points="14 2 14 8 20 8" />
-                                <line x1="16" y1="13" x2="8" y2="13" />
-                            </svg>
-                        </span>
-                        <div>
-                            <span className="donor-kpi-label">80G Tax Receipts</span>
-                            <strong className="donor-kpi-value">{stats.count80G || stats.count} Ready</strong>
-                            <span className="donor-kpi-meta">Last gift: {stats.latest}</span>
-                        </div>
-                    </div>
-                </section>
-
-                {/* ── 2-Column Grid Layout ── */}
-                <div className="donor-layout-grid">
-
-                    {/* ── Left Sidebar Card ── */}
-                    <aside className="donor-sidebar-card">
-                        <div className="donor-profile-block">
-                            <div className="donor-avatar-halo">
-                                <div className="donor-avatar-circle">{userInitial}</div>
-                            </div>
-                            <h3 className="donor-profile-name">{user?.name || "Donor"}</h3>
-                            {user?.email && <p className="donor-profile-email">{user.email}</p>}
-                            <span className="donor-profile-badge">Verified Supporter</span>
-                        </div>
-
-                        <nav className="donor-nav-menu">
-                            <button
-                                type="button"
-                                className={`donor-nav-item ${activeTab === "donations" ? "donor-nav-item--active" : ""}`}
-                                onClick={() => setActiveTab("donations")}
-                            >
-                                <span className="donor-nav-icon" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                                        <line x1="16" y1="2" x2="16" y2="6" />
-                                        <line x1="8" y1="2" x2="8" y2="6" />
-                                        <line x1="3" y1="10" x2="21" y2="10" />
-                                    </svg>
-                                </span>
-                                <span>My Donations</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                className={`donor-nav-item ${activeTab === "settings" ? "donor-nav-item--active" : ""}`}
-                                onClick={() => setActiveTab("settings")}
-                            >
-                                <span className="donor-nav-icon" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="12" cy="12" r="3" />
-                                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                                    </svg>
-                                </span>
-                                <span>Account Settings</span>
-                            </button>
-
-                            <Link to="/campaigns" className="donor-nav-item donor-nav-item--link">
-                                <span className="donor-nav-icon" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <line x1="2" y1="12" x2="22" y2="12" />
-                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                                    </svg>
-                                </span>
-                                <span>Explore Campaigns</span>
-                            </Link>
-
-                            <button
-                                type="button"
-                                className="donor-nav-item donor-nav-item--logout"
-                                onClick={() => { logout(); navigate("/"); }}
-                            >
-                                <span className="donor-nav-icon" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                                        <polyline points="16 17 21 12 16 7" />
-                                        <line x1="21" y1="12" x2="9" y2="12" />
-                                    </svg>
-                                </span>
-                                <span>Sign Out</span>
-                            </button>
-                        </nav>
-                    </aside>
-
-                    {/* ── Right Main Card ── */}
-                    <main className="donor-main-card">
-                        {activeTab === "donations" ? (
-                            <div>
-                                <div className="donor-content-header">
-                                    <div>
-                                        <h2 className="donor-content-title">My Giving History</h2>
-                                        <p className="donor-content-sub">
-                                            Showing {filteredDonations.length} of {donations.length} record{donations.length === 1 ? "" : "s"}
-                                        </p>
-                                    </div>
-
-                                    {donations.length > 0 && (
-                                        <div className="donor-toolbar">
-                                            <div className="donor-search-box">
-                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                    <circle cx="11" cy="11" r="8" />
-                                                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                                                </svg>
-                                                <input
-                                                    type="text"
-                                                    placeholder="Search campaign or ID…"
-                                                    value={searchQuery}
-                                                    onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
-                                                />
-                                            </div>
-                                            <div className="donor-filter-pills">
-                                                <button
-                                                    type="button"
-                                                    className={`donor-filter-pill${filter80G === "all" ? " active" : ""}`}
-                                                    onClick={() => { setFilter80G("all"); setPage(1); }}
-                                                >
-                                                    All
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className={`donor-filter-pill${filter80G === "80g" ? " active" : ""}`}
-                                                    onClick={() => { setFilter80G("80g"); setPage(1); }}
-                                                >
-                                                    80G Only
-                                                </button>
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-
-                                {filteredDonations.length === 0 ? (
-                                    <div className="donor-empty-state">
-                                        <div className="donor-empty-icon" aria-hidden="true">
-                                            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#15803d" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                                            </svg>
-                                        </div>
-                                        <h3>{donations.length === 0 ? "No donations recorded yet" : "No matching donations found"}</h3>
-                                        <p>
-                                            {donations.length === 0
-                                                ? "Every contribution makes a real difference. Start your giving journey today."
-                                                : "Try clearing your search or filter selection."}
-                                        </p>
-                                        {donations.length === 0 && (
-                                            <Link to="/campaigns" className="donor-cta-btn">
-                                                Explore Campaigns →
-                                            </Link>
-                                        )}
-                                    </div>
-                                ) : (
-                                    <>
-                                        <div className="donor-table-wrapper">
-                                            <table className="donor-history-table">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Date</th>
-                                                        <th>Campaign</th>
-                                                        <th>Transaction ID</th>
-                                                        <th>Amount</th>
-                                                        <th style={{ textAlign: "right" }}>Receipt</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    {pagedDonations.map((d, index) => {
-                                                        const campTitle = typeof d.campaign === "string" ? d.campaign : (d.campaign?.title || "General Donation");
-                                                        const { dateStr, timeStr } = formatDateTime(d.createdAt || d.date);
-                                                        const trxId = d.transactionId || d.paymentId || (d._id ? `Pay_${String(d._id).slice(-14)}` : "Direct");
-
-                                                        return (
-                                                            <tr key={d._id || d.receiptNo || d.transactionId || index}>
-                                                                <td className="td-date-cell">
-                                                                    <div className="td-date-main">{dateStr}</div>
-                                                                    {timeStr && <div className="td-date-time">{timeStr}</div>}
-                                                                </td>
-                                                                <td className="td-campaign-cell">
-                                                                    <div className="td-campaign-title">{campTitle}</div>
-                                                                    {(d.panNumber || d.want80G) && (
-                                                                        <span className="td-pan-chip">80G Eligible</span>
-                                                                    )}
-                                                                </td>
-                                                                <td className="td-trx-cell">
-                                                                    <code className="td-trx-chip">{trxId}</code>
-                                                                </td>
-                                                                <td className="td-amount-cell">
-                                                                    ₹{Number(d.amount).toLocaleString("en-IN")}
-                                                                </td>
-                                                                <td className="td-action-cell" style={{ textAlign: "right" }}>
-                                                                    <button
-                                                                        type="button"
-                                                                        className="donor-receipt-btn"
-                                                                        onClick={() => openReceiptModal(d)}
-                                                                    >
-                                                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                                                            <polyline points="7 10 12 15 17 10" />
-                                                                            <line x1="12" y1="15" x2="12" y2="3" />
-                                                                        </svg>
-                                                                        <span>80G PDF</span>
-                                                                    </button>
-                                                                </td>
-                                                            </tr>
-                                                        );
-                                                    })}
-                                                </tbody>
-                                            </table>
-                                        </div>
-
-                                        {totalPages > 1 && (
-                                            <div className="donor-pagination">
-                                                <span className="donor-page-info">
-                                                    Page {currentPage} of {totalPages}
-                                                </span>
-                                                <div className="donor-page-btns">
-                                                    <button
-                                                        type="button"
-                                                        className="donor-page-btn"
-                                                        disabled={currentPage <= 1}
-                                                        onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                                    >
-                                                        ← Previous
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        className="donor-page-btn"
-                                                        disabled={currentPage >= totalPages}
-                                                        onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                                                    >
-                                                        Next →
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </>
-                                )}
-                            </div>
-                        ) : (
-                            /* ── Account Settings Tab ── */
-                            <div className="donor-settings-panel">
-                                <h2 className="donor-content-title">Account Settings</h2>
-                                <p className="donor-settings-sub">
-                                    Manage your donor profile details.
-                                </p>
-
-                                <div className="settings-section-card">
-                                    <h3 className="settings-section-title">Personal Information</h3>
-                                    {profMsg.text && (
-                                        <div className={`settings-alert-banner settings-alert--${profMsg.type}`}>
-                                            {profMsg.text}
-                                        </div>
-                                    )}
-                                    <form onSubmit={handleProfileSubmit} className="settings-form">
-                                        <div className="settings-form-group">
-                                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                                                <label style={{ margin: 0 }}>Full Name</label>
-                                                {!isEditingName ? (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsEditingName(true)}
-                                                        style={{
-                                                            background: "transparent",
-                                                            border: "none",
-                                                            color: "#15803d",
-                                                            fontSize: "13px",
-                                                            fontWeight: 600,
-                                                            cursor: "pointer",
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                            gap: "4px"
-                                                        }}
-                                                    >
-                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                                        </svg>
-                                                        Edit
-                                                    </button>
-                                                ) : (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setIsEditingName(false);
-                                                            setProfileName(user?.name || "");
-                                                        }}
-                                                        style={{
-                                                            background: "transparent",
-                                                            border: "none",
-                                                            color: "#64748b",
-                                                            fontSize: "13px",
-                                                            fontWeight: 600,
-                                                            cursor: "pointer"
-                                                        }}
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                )}
-                                            </div>
-                                            <input
-                                                type="text"
-                                                value={profileName}
-                                                onChange={(e) => setProfileName(e.target.value)}
-                                                placeholder="Enter your full name"
-                                                disabled={!isEditingName}
-                                                required
-                                                style={{
-                                                    background: !isEditingName ? "#f8fafc" : "#ffffff",
-                                                    cursor: !isEditingName ? "not-allowed" : "text",
-                                                    border: isEditingName ? "2px solid #15803d" : "1px solid #e2e8f0"
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="settings-form-group">
-                                            <label>Email Address</label>
-                                            <input
-                                                type="email"
-                                                value={user?.email || ""}
-                                                disabled
-                                                title="Email address is tied to your account and cannot be changed"
-                                                style={{ background: "#f1f5f9", cursor: "not-allowed", color: "#64748b" }}
-                                            />
-                                            <small style={{ display: "block", marginTop: "6px", fontSize: "12px", color: "#64748b" }}>
-                                                Your email is tied to your account and cannot be changed
-                                            </small>
-                                        </div>
-                                        <div className="settings-form-group">
-                                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                                                <label style={{ margin: 0 }}>Contact Number</label>
-                                                {!isEditingPhone ? (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setIsEditingPhone(true)}
-                                                        style={{
-                                                            background: "transparent",
-                                                            border: "none",
-                                                            color: "#15803d",
-                                                            fontSize: "13px",
-                                                            fontWeight: 600,
-                                                            cursor: "pointer",
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                            gap: "4px"
-                                                        }}
-                                                    >
-                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                                                        </svg>
-                                                        Edit
-                                                    </button>
-                                                ) : (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => {
-                                                            setIsEditingPhone(false);
-                                                            setProfilePhone(user?.phone || "");
-                                                        }}
-                                                        style={{
-                                                            background: "transparent",
-                                                            border: "none",
-                                                            color: "#64748b",
-                                                            fontSize: "13px",
-                                                            fontWeight: 600,
-                                                            cursor: "pointer"
-                                                        }}
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                )}
-                                            </div>
-                                            <input
-                                                type="tel"
-                                                value={profilePhone}
-                                                onChange={(e) => setProfilePhone(e.target.value)}
-                                                placeholder="Enter 10-digit mobile number"
-                                                pattern="[0-9]{10}"
-                                                maxLength="10"
-                                                disabled={!isEditingPhone}
-                                                style={{
-                                                    background: !isEditingPhone ? "#f8fafc" : "#ffffff",
-                                                    cursor: !isEditingPhone ? "not-allowed" : "text",
-                                                    border: isEditingPhone ? "2px solid #15803d" : "1px solid #e2e8f0"
-                                                }}
-                                            />
-                                            <small style={{ display: "block", marginTop: "6px", fontSize: "12px", color: "#64748b" }}>
-                                                Optional: 10-digit Indian mobile number
-                                            </small>
-                                        </div>
-                                        {(isEditingName || isEditingPhone) && (
-                                            <button
-                                                type="submit"
-                                                className="settings-save-btn"
-                                                disabled={profLoading}
-                                            >
-                                                {profLoading ? "Saving..." : "Save Changes"}
-                                            </button>
-                                        )}
-                                    </form>
-                                </div>
-
-                            </div>
+            {filteredDonations.length === 0 ? (
+                <Center py={60}>
+                    <Stack align="center" gap="sm">
+                        <ThemeIcon size={64} radius="xl" color="forest" variant="light"><IconHeart size={32} /></ThemeIcon>
+                        <Title order={4} ta="center">
+                            {donations.length === 0 ? "No donations yet" : "No matching donations"}
+                        </Title>
+                        <Text c="dimmed" size="sm" ta="center" maw={280}>
+                            {donations.length === 0
+                                ? "Start your giving journey today."
+                                : "Clear your search or filter."}
+                        </Text>
+                        {donations.length === 0 && (
+                            <Button component={Link} to="/campaigns" color="forest" radius="xl" rightSection={<IconArrowRight size={15} />}>
+                                Explore Campaigns
+                            </Button>
                         )}
-                    </main>
-                </div>
-            </div>
+                    </Stack>
+                </Center>
+            ) : (
+                <>
+                    <ScrollArea>
+                        <Table striped highlightOnHover verticalSpacing="sm" horizontalSpacing="sm" style={{ fontSize: 13, minWidth: 500 }}>
+                            <Table.Thead>
+                                <Table.Tr>
+                                    <Table.Th>Date</Table.Th>
+                                    <Table.Th>Campaign</Table.Th>
+                                    <Table.Th visibleFrom="sm">Transaction ID</Table.Th>
+                                    <Table.Th>Amount</Table.Th>
+                                    <Table.Th style={{ textAlign: "right" }}>Receipt</Table.Th>
+                                </Table.Tr>
+                            </Table.Thead>
+                            <Table.Tbody>
+                                {pagedDonations.map((d, index) => {
+                                    const campTitle = typeof d.campaign === "string" ? d.campaign : (d.campaign?.title || "General Donation");
+                                    const { dateStr, timeStr } = formatDateTime(d.createdAt || d.date);
+                                    const trxId = d.transactionId || d.paymentId || (d._id ? `Pay_${String(d._id).slice(-14)}` : "Direct");
+                                    return (
+                                        <Table.Tr key={d._id || d.receiptNo || d.transactionId || index}>
+                                            <Table.Td>
+                                                <Text fw={600} size="sm">{dateStr}</Text>
+                                                {timeStr && <Text size="xs" c="dimmed">{timeStr}</Text>}
+                                            </Table.Td>
+                                            <Table.Td>
+                                                <Text fw={500} size="sm" lineClamp={2}>{campTitle}</Text>
+                                                {(d.panNumber || d.want80G) && (
+                                                    <Badge color="forest" variant="light" size="xs" radius="sm" mt={3}>80G</Badge>
+                                                )}
+                                            </Table.Td>
+                                            <Table.Td visibleFrom="sm">
+                                                <Code style={{ fontSize: 11, color: "#15803d", padding: "3px 8px", borderRadius: 6, border: "1px solid #bbf7d0" }}>
+                                                    {trxId}
+                                                </Code>
+                                            </Table.Td>
+                                            <Table.Td>
+                                                <Text fw={700} size="sm">₹{Number(d.amount).toLocaleString("en-IN")}</Text>
+                                            </Table.Td>
+                                            <Table.Td style={{ textAlign: "right" }}>
+                                                <Tooltip label="80G PDF" position="left" withArrow>
+                                                    <Button size="xs" radius="xl" color="forest" variant="light"
+                                                        leftSection={<IconDownload size={12} />}
+                                                        onClick={() => openReceiptModal(d)}>
+                                                        80G
+                                                    </Button>
+                                                </Tooltip>
+                                            </Table.Td>
+                                        </Table.Tr>
+                                    );
+                                })}
+                            </Table.Tbody>
+                        </Table>
+                    </ScrollArea>
+                    {totalPages > 1 && (
+                        <Center mt={20}>
+                            <Pagination value={currentPage} onChange={setPage} total={totalPages} color="forest" radius="xl" size="sm" />
+                        </Center>
+                    )}
+                </>
+            )}
+        </>
+    );
 
-            {/* ── 80G Receipt Modal Overlay ── */}
+    const SettingsContent = (
+        <Stack gap="xl" maw={520}>
+            <Title order={3} fw={700}>Account Settings</Title>
+            <Box component="form" onSubmit={handleProfileSubmit}>
+                <Title order={5} fw={600} mb={12}>Profile Details</Title>
+                <Stack gap="sm">
+                    <TextInput label="Full Name" placeholder="Your name" value={profileName}
+                        onChange={(e) => setProfileName(e.target.value)} radius="md" />
+                    <TextInput label="Phone (optional)" placeholder="10-digit number" value={profilePhone}
+                        onChange={(e) => setProfilePhone(e.target.value)} radius="md" />
+                    <TextInput label="Email" value={user?.email || ""} disabled radius="md" description="Cannot be changed" />
+                    {profMsg.text && (
+                        <Text size="sm" c={profMsg.type === "success" ? "green" : "red"} fw={500}>
+                            {profMsg.type === "success" ? "✓ " : "✕ "}{profMsg.text}
+                        </Text>
+                    )}
+                    <Button type="submit" color="forest" radius="xl" loading={profLoading} style={{ alignSelf: "flex-start" }}>
+                        Save Profile
+                    </Button>
+                </Stack>
+            </Box>
+            <Divider />
+            <Box component="form" onSubmit={handlePasswordSubmit}>
+                <Title order={5} fw={600} mb={12}>Change Password</Title>
+                <Stack gap="sm">
+                    <PasswordInput label="Current Password" placeholder="••••••••" value={currentPass}
+                        onChange={(e) => setCurrentPass(e.target.value)} radius="md" />
+                    <PasswordInput label="New Password" placeholder="Min. 6 chars" value={newPass}
+                        onChange={(e) => setNewPass(e.target.value)} radius="md" />
+                    <PasswordInput label="Confirm New Password" placeholder="••••••••" value={confirmPass}
+                        onChange={(e) => setConfirmPass(e.target.value)} radius="md" />
+                    {passMsg.text && (
+                        <Text size="sm" c={passMsg.type === "success" ? "green" : "red"} fw={500}>
+                            {passMsg.type === "success" ? "✓ " : "✕ "}{passMsg.text}
+                        </Text>
+                    )}
+                    <Button type="submit" color="forest" radius="xl" loading={passLoading} style={{ alignSelf: "flex-start" }}>
+                        Update Password
+                    </Button>
+                </Stack>
+            </Box>
+        </Stack>
+    );
+
+    return (
+        <Box bg="#f7fdf9" mih="100vh" py={{ base: 20, sm: 40 }} px={{ base: 12, sm: 28 }}>
+            <Container size={1200} p={0}>
+
+                {/* ── Header ── */}
+                <Group justify="space-between" align="flex-end" mb={20} wrap="wrap" gap="sm">
+                    <Box>
+                        <Text size="xs" fw={800} tt="uppercase" lts={1.6} c="green.7" mb={6}
+                            style={{ background: "#e6f4ee", display: "inline-block", padding: "4px 12px", borderRadius: 999 }}>
+                            Donor Portal
+                        </Text>
+                        <Title order={1} fw={800} lh={1.15} style={{ fontSize: "clamp(22px, 5vw, 36px)" }}>
+                            Welcome back,{" "}
+                            <Text component="span" c="green.7" inherit>{user?.name || "Supporter"}</Text>
+                        </Title>
+                        <Text c="dimmed" size="sm" mt={4}>
+                            Track contributions, download 80G receipts, manage your profile.
+                        </Text>
+                    </Box>
+                    <Button component={Link} to="/campaigns" color="forest" radius="xl" size="sm"
+                        rightSection={<IconArrowRight size={16} />}>
+                        Donate to a Cause
+                    </Button>
+                </Group>
+
+                {/* ── KPI Cards — always 3 columns ── */}
+                <SimpleGrid cols={3} spacing={{ base: "xs", sm: "md" }} mb={20}>
+                    <KpiCard icon={<IconHeart size={20} />} label="Total Contributed"
+                        value={`₹${stats.totalAmount.toLocaleString("en-IN")}`} color="forest" />
+                    <KpiCard icon={<IconActivity size={20} />} label="Contributions"
+                        value={`${stats.count} Gifts`} color="yellow" />
+                    <KpiCard icon={<IconFileText size={20} />} label="80G Receipts"
+                        value={`${stats.count80G || stats.count} Ready`} meta={`Last: ${stats.latest}`} color="gray" />
+                </SimpleGrid>
+
+                {/* ── DESKTOP: sidebar + main ── */}
+                <Group align="flex-start" gap="lg" wrap="nowrap" visibleFrom="sm">
+                    {/* Sidebar */}
+                    <Paper radius="xl" withBorder p="lg" style={{ width: 220, flexShrink: 0 }}>
+                        <Stack align="center" gap={6} mb={20}>
+                            <Avatar size={64} radius="xl" color="forest" variant="filled" style={{ fontSize: 26 }}>
+                                {userInitial}
+                            </Avatar>
+                            <Text fw={700} size="md" ta="center">{user?.name || "Donor"}</Text>
+                            {user?.email && (
+                                <Text size="xs" c="dimmed" ta="center" style={{ wordBreak: "break-all" }}>{user.email}</Text>
+                            )}
+                            <Badge color="forest" variant="light" radius="xl" size="sm">Verified Supporter</Badge>
+                        </Stack>
+                        <Divider mb={12} />
+                        <Stack gap={4}>
+                            {[
+                                { icon: <IconCalendar size={18} />, label: "My Donations", tab: "donations" },
+                                { icon: <IconSettings size={18} />, label: "Account Settings", tab: "settings" },
+                            ].map(({ icon, label, tab }) => (
+                                <Button key={tab} variant={activeTab === tab ? "light" : "subtle"} color="forest"
+                                    justify="flex-start" leftSection={icon} fw={activeTab === tab ? 700 : 500}
+                                    radius="xl" fullWidth onClick={() => setActiveTab(tab)}>
+                                    {label}
+                                </Button>
+                            ))}
+                            <Button variant="subtle" color="gray" justify="flex-start" leftSection={<IconWorld size={18} />}
+                                component={Link} to="/campaigns" radius="xl" fullWidth fw={500}>
+                                Explore Campaigns
+                            </Button>
+                            <Button variant="subtle" color="red" justify="flex-start" leftSection={<IconLogout size={18} />}
+                                radius="xl" fullWidth fw={500} onClick={() => { logout(); navigate("/"); }}>
+                                Sign Out
+                            </Button>
+                        </Stack>
+                    </Paper>
+
+                    {/* Main */}
+                    <Paper radius="xl" withBorder p="xl" style={{ flex: 1, minWidth: 0 }}>
+                        {activeTab === "donations" ? DonationsContent : SettingsContent}
+                    </Paper>
+                </Group>
+
+                {/* ── MOBILE: Tabs at top ── */}
+                <Box hiddenFrom="sm">
+                    {/* Mobile user info */}
+                    <Paper radius="xl" withBorder p="md" mb={12}>
+                        <Group gap={12}>
+                            <Avatar size={48} radius="xl" color="forest" variant="filled" style={{ fontSize: 20 }}>
+                                {userInitial}
+                            </Avatar>
+                            <Box style={{ flex: 1, minWidth: 0 }}>
+                                <Text fw={700} size="sm">{user?.name || "Donor"}</Text>
+                                <Text size="xs" c="dimmed" style={{ wordBreak: "break-all" }}>{user?.email}</Text>
+                                <Badge color="forest" variant="light" radius="xl" size="xs" mt={4}>Verified Supporter</Badge>
+                            </Box>
+                            <Button size="xs" variant="subtle" color="red" onClick={() => { logout(); navigate("/"); }}>
+                                Sign Out
+                            </Button>
+                        </Group>
+                    </Paper>
+
+                    {/* Mobile tabs */}
+                    <Tabs value={activeTab} onChange={setActiveTab} color="forest" radius="xl" mb={12}>
+                        <Tabs.List grow>
+                            <Tabs.Tab value="donations" leftSection={<IconCalendar size={14} />} fw={600}>
+                                Donations
+                            </Tabs.Tab>
+                            <Tabs.Tab value="settings" leftSection={<IconSettings size={14} />} fw={600}>
+                                Settings
+                            </Tabs.Tab>
+                            <Tabs.Tab value="explore" leftSection={<IconWorld size={14} />} fw={600}
+                                component={Link} to="/campaigns">
+                                Explore
+                            </Tabs.Tab>
+                        </Tabs.List>
+                    </Tabs>
+
+                    <Paper radius="xl" withBorder p="md">
+                        {activeTab === "donations" ? DonationsContent : SettingsContent}
+                    </Paper>
+                </Box>
+
+            </Container>
+
+            {/* ── 80G Receipt Modal ── */}
             {selectedReceipt && (
-                <div
-                    className="donor-receipt-modal-overlay"
-                    role="dialog"
-                    aria-modal="true"
-                    onClick={() => setSelectedReceipt(null)}
-                >
-                    <div className="donor-receipt-modal-box" onClick={(e) => e.stopPropagation()}>
-                        <div className="donor-receipt-modal-bar">
-                            <span className="donor-receipt-modal-title">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                                    <polyline points="14 2 14 8 20 8" />
-                                </svg>
-                                <span>80G Consolidated Tax Exemption Receipt</span>
-                            </span>
-                            <div className="donor-receipt-modal-actions">
-                                <button type="button" className="donor-receipt-print-btn" onClick={handlePrintModal}>
-                                    Download / Print PDF
-                                </button>
-                                <button type="button" className="donor-receipt-close-btn" onClick={() => setSelectedReceipt(null)}>
-                                    Close
-                                </button>
-                            </div>
-                        </div>
-
-                        <div className="donor-receipt-modal-body">
+                <Box style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
+                    onClick={(e) => { if (e.target === e.currentTarget) setSelectedReceipt(null); }}>
+                    <Paper radius="xl" p={{ base: "md", sm: "xl" }} style={{ maxWidth: 760, width: "100%", maxHeight: "90vh", overflowY: "auto" }}>
+                        <Group justify="space-between" mb="md" wrap="wrap" gap="sm">
+                            <Title order={4}>80G Tax Exemption Receipt</Title>
+                            <Group gap="sm">
+                                <Button color="forest" radius="xl" leftSection={<IconDownload size={15} />} onClick={handlePrintModal} size="sm">
+                                    Print / Download
+                                </Button>
+                                <Button variant="default" radius="xl" size="sm" onClick={() => setSelectedReceipt(null)}>Close</Button>
+                            </Group>
+                        </Group>
+                        <div id="receipt-80g">
                             <Receipt80G donation={selectedReceipt} />
                         </div>
-                    </div>
-                </div>
+                    </Paper>
+                </Box>
             )}
-        </div>
+        </Box>
     );
 }

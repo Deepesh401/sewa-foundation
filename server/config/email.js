@@ -20,15 +20,15 @@ function buildEmailLayout({ bodyHtml, footerNote }) {
                 <td style="height: 5px; background: linear-gradient(90deg, #15803d 0%, #e09510 100%); font-size: 0; line-height: 0;">&nbsp;</td>
             </tr>
             <tr>
-                <td style="background: #f8fefa; padding: 24px 24px 18px; text-align: center; border-bottom: 1px solid #e6f0ea;">
-                    <h1 style="color: #15803d; margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: 0.3px;">Sewaam Foundation</h1>
-                    <p style="color: #4b5563; margin: 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0.4px;">
+                <td style="background: #15803d; padding: 26px 24px 22px; text-align: center;">
+                    <h1 style="color: #ffffff; margin: 0 0 6px; font-size: 23px; font-weight: 800; letter-spacing: 0.3px;">Sewaam Foundation</h1>
+                    <p style="color: #d7ecdf; margin: 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0.5px;">
                         Empowering Lives &bull; Bringing Hope
                     </p>
                 </td>
             </tr>
             <tr>
-                <td style="padding: 30px 28px 28px; text-align: center;">
+                <td style="padding: 34px 30px 30px; text-align: center;">
                     ${bodyHtml}
                 </td>
             </tr>
@@ -147,8 +147,8 @@ const sendOtpEmail = async (toEmail, otp, purpose = "Your OTP") => {
             .split("")
             .map(
                 (digit) => `
-                    <td style="padding: 0 4px;">
-                        <div style="width: 42px; height: 48px; line-height: 48px; text-align: center; background: #f8fefa; border: 1.5px solid #15803d; border-radius: 10px; font-size: 24px; font-weight: 800; color: #15803d; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+                    <td style="padding: 0 5px;">
+                        <div style="width: 46px; height: 56px; line-height: 56px; text-align: center; background: #eaf6ef; border: 1.5px solid #15803d; border-radius: 12px; font-size: 26px; font-weight: 800; color: #15803d; font-family: 'Courier New', Courier, monospace;">
                             ${digit}
                         </div>
                     </td>`
@@ -157,22 +157,31 @@ const sendOtpEmail = async (toEmail, otp, purpose = "Your OTP") => {
 
         const html = buildEmailLayout({
             bodyHtml: `
-                <p style="margin: 0 0 8px; font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #15803d;">
+                <p style="display: inline-block; margin: 0 0 16px; padding: 6px 16px; font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: #15803d; background: #eaf6ef; border: 1px solid #c6e8da; border-radius: 999px;">
                     Security Verification
                 </p>
-                <h2 style="margin: 0 0 12px; font-size: 20px; font-weight: 800; color: #111827;">
+                <h2 style="margin: 0 0 12px; font-size: 22px; font-weight: 800; color: #111827; letter-spacing: -0.3px;">
                     ${escapeHtml(purpose)}
                 </h2>
-                <p style="font-size: 14.5px; line-height: 1.6; color: #475569; margin: 0 0 22px;">
+                <p style="font-size: 14.5px; line-height: 1.65; color: #475569; margin: 0 0 26px;">
                     Enter the 6-digit verification code below to complete your sign in.
                 </p>
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto 24px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 auto 26px;">
                     <tr>${otpDigits}</tr>
                 </table>
-                <p style="font-size: 13px; line-height: 1.6; color: #64748b; margin: 0;">
+                <p style="font-size: 13.5px; line-height: 1.6; color: #64748b; margin: 0 0 22px;">
                     This code expires in <strong style="color: #111827;">10 minutes</strong>.<br />
                     For your security, do not share this code with anyone.
                 </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%; text-align: left;">
+                    <tr>
+                        <td style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 14px 16px;">
+                            <p style="margin: 0; font-size: 12.5px; line-height: 1.6; color: #92400e;">
+                                <strong>Security notice:</strong> Sewaam Foundation will never ask you for this code by phone, chat, or email. If you did not attempt to sign in, please ignore this message.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
             `,
             footerNote: "If you did not request this verification code, you can safely ignore this email.",
         });

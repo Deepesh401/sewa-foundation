@@ -2228,7 +2228,7 @@
    CAMPAIGN SHOWCASE SECTION
 ═══════════════════════════════════════════════════════════════ */
 .cs-section {
-    background: #fafaf7;
+    background: transparent;
     padding: 72px 20px;
 }
 
@@ -2462,7 +2462,7 @@
     width: 40px;
     height: 40px;
     border-radius: 10px;
-    background: #f5a623;
+    background: #159447;
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -2475,7 +2475,7 @@
 
 .cs-card-fab:hover {
     transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(245, 166, 35, 0.6);
+    box-shadow: 0 6px 20px rgba(21, 148, 71, 0.5);
 }
 
 .cs-card-body {
@@ -2851,7 +2851,7 @@
 
 @media (max-width: 600px) {
     .whd-section {
-        padding: 48px 16px;
+        padding: 40px 16px 48px;
     }
 
     .whd-title {

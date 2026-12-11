@@ -1,5 +1,23 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+    Container,
+    Card,
+    TextInput,
+    PasswordInput,
+    Button,
+    Tabs,
+    Group,
+    Stack,
+    Text,
+    Alert,
+    Badge,
+    Loader,
+    Center,
+    Paper,
+    ThemeIcon,
+} from "@mantine/core";
+import { IconAlertCircle, IconCheck, IconMail } from "@tabler/icons-react";
 import OtpInput from "../components/OtpInput";
 import "./AdminLogin.css";
 

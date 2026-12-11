@@ -172,6 +172,15 @@ export function Receipt80G({ donation }) {
 }
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
+import {
+    Box, Button, Center, Container, Divider, Group, Modal,
+    Paper, Rating, SimpleGrid, Stack, Text, Textarea, TextInput,
+    ThemeIcon, Title, Badge,
+} from "@mantine/core";
+import {
+    IconCheck, IconStar, IconArrowRight, IconReceipt, IconHome,
+} from "@tabler/icons-react";
+
 export default function DonationSuccess() {
     const [donation, setDonation] = useState(null);
     const [showReviewModal, setShowReviewModal] = useState(false);
@@ -244,215 +253,214 @@ export default function DonationSuccess() {
     };
 
     return (
-        <div className="ds-page">
-            {/* ── Thank You Card ── */}
-            <div className="ds-card">
-                <div className="ds-accent-bar" />
-                <div className="ds-card-inner">
-                    <div className="ds-check-halo" aria-hidden="true">
-                        <div className="ds-check-circle">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="20 6 9 17 4 12" />
-                            </svg>
-                        </div>
-                    </div>
+        <Box bg="#f7fdf9" mih="100vh" py={{ base: 32, sm: 56 }} px={{ base: 16, sm: 24 }}>
+            <Container size={560} p={0}>
 
-                    <span className="ds-status-tag">Donation Confirmed</span>
-                    <h1 className="ds-title">
-                        {donation?.name ? `Thank you, ${donation.name}!` : "Thank You!"}
-                    </h1>
+                {/* ── Thank You Card ── */}
+                <Paper radius="xl" withBorder shadow="md" overflow="hidden">
+                    {/* Top accent bar */}
+                    <Box style={{ height: 5, background: "linear-gradient(90deg, #6abf30, #3da96a)" }} />
 
-                    <p className="ds-lead">
-                        Your contribution of{" "}
-                        <span className="ds-amount">
-                            ₹{donation?.amount ? Number(donation.amount).toLocaleString("en-IN") : "—"}
-                        </span>{" "}
-                        has been received successfully.
-                    </p>
+                    <Stack align="center" gap={0} p={{ base: "lg", sm: "xl" }}>
+                        {/* Check circle */}
+                        <ThemeIcon size={72} radius="xl" color="forest" variant="filled" mb={16}>
+                            <IconCheck size={36} />
+                        </ThemeIcon>
 
-                    <p className="ds-subnote">
-                        {donation?.want80G
-                            ? "Your 80G certificate has been sent to your email."
-                            : "A confirmation has been sent to your email."}
-                    </p>
+                        <Badge color="forest" variant="light" radius="xl" size="md" mb={12} fw={700} tt="uppercase" lts={1}>
+                            Donation Confirmed
+                        </Badge>
 
-                    {donation && (
-                        <div className="ds-summary-grid">
-                            <div className="ds-summary-item">
-                                <span className="ds-summary-label">Campaign</span>
-                                <span className="ds-summary-val">{donation.campaign || "General Donation"}</span>
-                            </div>
-                            <div className="ds-summary-item">
-                                <span className="ds-summary-label">Date</span>
-                                <span className="ds-summary-val">{donation.date || "—"}</span>
-                            </div>
-                            <div className="ds-summary-item">
-                                <span className="ds-summary-label">Receipt No</span>
-                                <span className="ds-summary-val ds-summary-mono">{donation.receiptNo || "—"}</span>
-                            </div>
-                            <div className="ds-summary-item">
-                                <span className="ds-summary-label">Transaction ID</span>
-                                <span className="ds-summary-val ds-summary-mono">{donation.transactionId || "—"}</span>
-                            </div>
-                        </div>
-                    )}
+                        <Title order={1} fw={800} ta="center" mb={8} style={{ fontSize: "clamp(22px, 5vw, 32px)" }}>
+                            {donation?.name ? `Thank you, ${donation.name}!` : "Thank You!"}
+                        </Title>
 
-                    {/* Share Your Experience Card */}
-                    <div className="ds-review-row">
-                        <div className="ds-review-left">
-                            <span className="ds-box-icon ds-box-icon--amber" aria-hidden="true">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                </svg>
-                            </span>
-                            <div>
-                                <h4>Share Your Experience</h4>
-                                <p>{reviewDone ? "Thank you for sharing your feedback!" : "Your words inspire others to support the cause."}</p>
-                            </div>
-                        </div>
-                        <button
-                            type="button"
-                            className="ds-review-btn"
-                            onClick={() => setShowReviewModal(true)}
-                        >
-                            {reviewDone ? "Edit Review" : "Write Review"}
-                        </button>
-                    </div>
+                        <Text ta="center" size="md" c="dimmed" mb={4}>
+                            Your contribution of{" "}
+                            <Text component="span" fw={900} c="forest.5" style={{ fontSize: 20 }}>
+                                ₹{donation?.amount ? Number(donation.amount).toLocaleString("en-IN") : "—"}
+                            </Text>{" "}
+                            has been received successfully.
+                        </Text>
 
-                    <div className="ds-actions">
-                        <Link to="/campaigns" className="ds-action-explore">
-                            Explore More Campaigns
-                        </Link>
-                        <Link to="/my-donations" className="ds-action-secondary">
-                            My Donations
-                        </Link>
-                        <Link to="/" className="ds-action-secondary">
-                            Back to Home
-                        </Link>
-                    </div>
-                </div>
-            </div>
+                        <Text ta="center" size="sm" c="dimmed" mb={24}>
+                            {donation?.want80G
+                                ? "Your 80G certificate has been sent to your email."
+                                : "A confirmation has been sent to your email."}
+                        </Text>
 
-            {/* Modal: Share Your Experience Popup */}
-            {showReviewModal && (
-                <div
-                    className="ds-review-modal-overlay"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="review-modal-heading"
-                    onClick={() => setShowReviewModal(false)}
-                >
-                    <div className="ds-review-modal-box" onClick={(e) => e.stopPropagation()}>
-                        <div className="ds-accent-bar" />
-
-                        <div className="ds-review-modal-header">
-                            <div className="ds-review-header-left">
-                                <span className="ds-review-badge-icon" aria-hidden="true">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                    </svg>
-                                </span>
-                                <div>
-                                    <h3 id="review-modal-heading" className="ds-review-modal-title">Share Your Experience</h3>
-                                    <p className="ds-review-modal-sub">Your feedback inspires more supporters to join Sewaam</p>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                className="ds-review-modal-close"
-                                aria-label="Close review modal"
-                                onClick={() => setShowReviewModal(false)}
-                            >
-                                ✕
-                            </button>
-                        </div>
-
-                        {reviewMsg && (
-                            <div className="ds-review-modal-alert">
-                                {reviewMsg}
-                            </div>
+                        {/* Summary grid */}
+                        {donation && (
+                            <Paper radius="lg" withBorder p="md" w="100%" mb={20} style={{ background: "#f8fdf8" }}>
+                                <SimpleGrid cols={2} spacing="sm">
+                                    {[
+                                        { label: "Campaign", val: donation.campaign || "General Donation", mono: false },
+                                        { label: "Date", val: donation.date || "—", mono: false },
+                                        { label: "Receipt No", val: donation.receiptNo || "—", mono: true },
+                                        { label: "Transaction ID", val: donation.transactionId || "—", mono: true },
+                                    ].map(({ label, val, mono }) => (
+                                        <Box key={label}>
+                                            <Text size="xs" fw={700} tt="uppercase" lts={0.8} c="dimmed">{label}</Text>
+                                            <Text size="sm" fw={600} style={{ fontFamily: mono ? "monospace" : "inherit", wordBreak: "break-all" }}>
+                                                {val}
+                                            </Text>
+                                        </Box>
+                                    ))}
+                                </SimpleGrid>
+                            </Paper>
                         )}
 
-                        <form onSubmit={handleReviewSubmit} className="ds-review-modal-form">
-                            <div className="ds-review-row-fields">
-                                <div className="ds-review-field">
-                                    <label htmlFor="review-name">Your Full Name <span className="ds-req">*</span></label>
-                                    <input
-                                        id="review-name"
-                                        type="text"
-                                        required
-                                        placeholder="e.g. Rahul Sharma"
-                                        value={reviewForm.name}
-                                        onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
-                                    />
-                                </div>
+                        {/* Share Experience row */}
+                        <Paper radius="lg" withBorder p="md" w="100%" mb={24}>
+                            <Group justify="space-between" align="center" wrap="wrap" gap="sm">
+                                <Group gap="sm" align="flex-start">
+                                    <ThemeIcon size={38} radius="xl" color="yellow" variant="light">
+                                        <IconStar size={18} />
+                                    </ThemeIcon>
+                                    <Box>
+                                        <Text fw={700} size="sm">Share Your Experience</Text>
+                                        <Text size="xs" c="dimmed">
+                                            {reviewDone ? "Thank you for your feedback!" : "Your words inspire others to support the cause."}
+                                        </Text>
+                                    </Box>
+                                </Group>
+                                <Button
+                                    variant="outline"
+                                    color="forest"
+                                    radius="xl"
+                                    size="sm"
+                                    onClick={() => setShowReviewModal(true)}
+                                >
+                                    {reviewDone ? "Edit Review" : "Write Review"}
+                                </Button>
+                            </Group>
+                        </Paper>
 
-                                <div className="ds-review-field">
-                                    <label htmlFor="review-location">City or Tag</label>
-                                    <input
-                                        id="review-location"
-                                        type="text"
-                                        placeholder="e.g. Indore • Monthly Donor"
-                                        value={reviewForm.location}
-                                        onChange={(e) => setReviewForm({ ...reviewForm, location: e.target.value })}
-                                    />
-                                </div>
-                            </div>
+                        {/* CTA buttons */}
+                        <Stack w="100%" gap="sm">
+                            <Button
+                                component={Link}
+                                to="/campaigns"
+                                color="forest"
+                                radius="xl"
+                                size="md"
+                                fullWidth
+                                fw={700}
+                                rightSection={<IconArrowRight size={16} />}
+                            >
+                                Explore More Campaigns
+                            </Button>
+                            <Group grow gap="sm">
+                                <Button
+                                    component={Link}
+                                    to="/my-donations"
+                                    variant="default"
+                                    radius="xl"
+                                    leftSection={<IconReceipt size={15} />}
+                                >
+                                    My Donations
+                                </Button>
+                                <Button
+                                    component={Link}
+                                    to="/"
+                                    variant="default"
+                                    radius="xl"
+                                    leftSection={<IconHome size={15} />}
+                                >
+                                    Back to Home
+                                </Button>
+                            </Group>
+                        </Stack>
+                    </Stack>
+                </Paper>
+            </Container>
 
-                            <div className="ds-review-field">
-                                <label>Your Rating</label>
-                                <div className="ds-review-stars-card">
-                                    <div className="ds-review-stars-row">
-                                        {[1, 2, 3, 4, 5].map((star) => (
-                                            <button
-                                                key={star}
-                                                type="button"
-                                                aria-label={`Rate ${star} out of 5`}
-                                                className={`ds-star-btn${star <= reviewForm.rating ? " active" : ""}`}
-                                                onClick={() => setReviewForm({ ...reviewForm, rating: star })}
-                                            >
-                                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-                                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                                </svg>
-                                            </button>
-                                        ))}
-                                    </div>
-                                    <span className="ds-rating-pill">{reviewForm.rating} / 5</span>
-                                </div>
-                            </div>
+            {/* ── Review Modal ── */}
+            <Modal
+                opened={showReviewModal}
+                onClose={() => setShowReviewModal(false)}
+                title={
+                    <Group gap="sm">
+                        <ThemeIcon size={34} radius="xl" color="yellow" variant="light">
+                            <IconStar size={16} />
+                        </ThemeIcon>
+                        <Box>
+                            <Text fw={700} size="sm">Share Your Experience</Text>
+                            <Text size="xs" c="dimmed">Your feedback inspires more supporters</Text>
+                        </Box>
+                    </Group>
+                }
+                radius="xl"
+                size="md"
+                centered
+                overlayProps={{ blur: 3 }}
+            >
+                {reviewMsg && (
+                    <Text size="sm" c={reviewMsg.startsWith("✓") ? "green" : "red"} fw={600} mb="sm">
+                        {reviewMsg}
+                    </Text>
+                )}
 
-                            <div className="ds-review-field">
-                                <label htmlFor="review-comment">Your Experience <span className="ds-req">*</span></label>
-                                <textarea
-                                    id="review-comment"
-                                    required
-                                    rows="4"
-                                    placeholder="How was your donation experience? What causes matter most to you?"
-                                    value={reviewForm.comment}
-                                    onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+                <Box component="form" onSubmit={handleReviewSubmit}>
+                    <Stack gap="sm">
+                        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+                            <TextInput
+                                label="Your Full Name"
+                                placeholder="e.g. Rahul Sharma"
+                                required
+                                radius="md"
+                                value={reviewForm.name}
+                                onChange={(e) => setReviewForm({ ...reviewForm, name: e.target.value })}
+                            />
+                            <TextInput
+                                label="City or Tag"
+                                placeholder="e.g. Indore • Monthly Donor"
+                                radius="md"
+                                value={reviewForm.location}
+                                onChange={(e) => setReviewForm({ ...reviewForm, location: e.target.value })}
+                            />
+                        </SimpleGrid>
+
+                        <Box>
+                            <Text size="sm" fw={500} mb={6}>Your Rating</Text>
+                            <Group align="center" gap="sm">
+                                <Rating
+                                    value={reviewForm.rating}
+                                    onChange={(val) => setReviewForm({ ...reviewForm, rating: val })}
+                                    size="lg"
+                                    color="yellow"
                                 />
-                            </div>
+                                <Badge color="yellow" variant="light" radius="xl">{reviewForm.rating} / 5</Badge>
+                            </Group>
+                        </Box>
 
-                            <div className="ds-review-modal-actions">
-                                <button
-                                    type="button"
-                                    className="ds-review-cancel-btn"
-                                    onClick={() => setShowReviewModal(false)}
-                                >
-                                    Maybe Later
-                                </button>
-                                <button
-                                    type="submit"
-                                    className="ds-review-submit-btn"
-                                    disabled={reviewSubmitting}
-                                >
-                                    {reviewSubmitting ? "Publishing…" : "Publish Review →"}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-        </div>
+                        <Textarea
+                            label="Your Experience"
+                            placeholder="How was your donation experience? What causes matter most to you?"
+                            required
+                            rows={4}
+                            radius="md"
+                            value={reviewForm.comment}
+                            onChange={(e) => setReviewForm({ ...reviewForm, comment: e.target.value })}
+                        />
+
+                        <Group justify="flex-end" gap="sm" mt={4}>
+                            <Button variant="default" radius="xl" onClick={() => setShowReviewModal(false)}>
+                                Maybe Later
+                            </Button>
+                            <Button
+                                type="submit"
+                                color="forest"
+                                radius="xl"
+                                loading={reviewSubmitting}
+                                rightSection={!reviewSubmitting && <IconArrowRight size={15} />}
+                            >
+                                Publish Review
+                            </Button>
+                        </Group>
+                    </Stack>
+                </Box>
+            </Modal>
+        </Box>
     );
 }

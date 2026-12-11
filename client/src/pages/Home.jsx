@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import CampaignCard from "../components/CampaignCard";
 import { getCampaigns, getDonationItems, createOrder, verifyPayment, getHeroSlides, recordLocalDonation, getReviews, submitReview } from "../services/api";
+import { Group, Text, Title, ActionIcon, Button, SimpleGrid, Stack, Center, Paper, Divider, ThemeIcon, Badge, Box } from "@mantine/core";
+import { IconChevronLeft, IconChevronRight, IconArrowRight, IconHeart, IconUsers, IconFileText, IconChartBar, IconAward, IconToolsKitchen2, IconMapPin, IconBrandInstagram, IconBrandFacebook } from "@tabler/icons-react";
 import OurStoriesSlider from "../components/OurStoriesSlider";
 import "./Home.css";
 
@@ -274,15 +276,26 @@ function VoicesOfTrust() {
     return (
         <section className="vot-section">
             <div className="vot-header">
-                <div className="campaigns-eyebrow" style={{ justifyContent: "center" }}>
+                <Group gap={10} align="center" justify="center" mb={10}>
                     <span className="campaigns-eyebrow-line" />
-                    <span>VOICES OF TRUST</span>
+                    <Text size="xs" fw={800} tt="uppercase" lts={2} c="green.7">
+                        Voices of Trust
+                    </Text>
                     <span className="campaigns-eyebrow-line" />
-                </div>
-                <h2 className="vot-title">
-                    What Our <span className="campaigns-title-accent">Donors</span> Say
-                </h2>
-                <p className="vot-sub">Real words from people who've made a difference.</p>
+                </Group>
+                <Title
+                    order={2}
+                    fw={800}
+                    ta="center"
+                    lh={1.1}
+                    style={{ fontSize: "clamp(26px, 4.5vw, 40px)", color: "#1a2e1a" }}
+                >
+                    What Our{" "}
+                    <Text component="span" inherit c="yellow.6">Donors</Text> Say
+                </Title>
+                <Text ta="center" c="dimmed" size="sm" mt={8}>
+                    Real words from people who've made a difference.
+                </Text>
             </div>
 
             <div className="vot-slider-wrap"
@@ -354,6 +367,193 @@ function VoicesOfTrust() {
 }
 
 // ── Campaign Showcase Component ─────────────────────────────────────
+const DONATION_JOURNEY = [
+    {
+        num: "01",
+        title: "You Donate",
+        text: "Your contribution makes a meaningful difference.",
+        emphasis: "meaningful difference",
+        Icon: IconHeart,
+        accent: "#218a4a",
+        iconBg: "#e6f6ec",
+        iconColor: "#2f9e57",
+        cardBg: "#f3faf6",
+        cardBorder: "#d7f0e2",
+        divider: "#8fd4a8",
+    },
+    {
+        num: "02",
+        title: "Grassroot Partner Receives",
+        text: "Your donation reaches our trusted grassroots partners.",
+        emphasis: "trusted grassroots partners",
+        Icon: IconUsers,
+        accent: "#e07a2f",
+        iconBg: "#fff1e6",
+        iconColor: "#ef8b3a",
+        cardBg: "#fff8f3",
+        cardBorder: "#ffe4d0",
+        divider: "#f5c29a",
+    },
+    {
+        num: "03",
+        title: "You Receive an Acknowledgement",
+        text: "You will receive an instant receipt upon donation and a follow-up call and mail to express our gratitude.",
+        emphasis: "instant receipt",
+        Icon: IconFileText,
+        accent: "#5b6ee1",
+        iconBg: "#eef0ff",
+        iconColor: "#6d7ef0",
+        cardBg: "#f6f7ff",
+        cardBorder: "#e0e4fb",
+        divider: "#c5cdf5",
+    },
+    {
+        num: "04",
+        title: "We Share Quarterly Highlights with You",
+        text: "Stay updated with impact stories and progress updates.",
+        emphasis: "impact stories",
+        Icon: IconChartBar,
+        accent: "#8b5cf6",
+        iconBg: "#f3eefe",
+        iconColor: "#9b6cf0",
+        cardBg: "#faf7ff",
+        cardBorder: "#eadffb",
+        divider: "#d4c4f5",
+    },
+];
+
+function JourneyText({ text, emphasis }) {
+    if (!emphasis || !text.includes(emphasis)) return text;
+    const [before, after] = text.split(emphasis);
+    return (
+        <>
+            {before}
+            <Text span fw={700} c="#1c2430">{emphasis}</Text>
+            {after}
+        </>
+    );
+}
+
+function DonationJourney() {
+    return (
+        <>
+            <Box hiddenFrom="md">
+                <Box
+                    style={{
+                        display: "grid",
+                        gridTemplateColumns: "44px minmax(0, 1fr)",
+                        columnGap: 12,
+                        rowGap: 12,
+                    }}
+                >
+                    {DONATION_JOURNEY.map((step, index) => {
+                        const StepIcon = step.Icon;
+                        const isLast = index === DONATION_JOURNEY.length - 1;
+                        return (
+                            <Box key={step.num} style={{ display: "contents" }}>
+                                <Box
+                                    pos="relative"
+                                    style={{ display: "flex", alignItems: "center", justifyContent: "center" }}
+                                >
+                                    {!isLast && (
+                                        <Box
+                                            pos="absolute"
+                                            w={2}
+                                            style={{
+                                                top: "50%",
+                                                height: "calc(100% + 12px)",
+                                                left: "50%",
+                                                transform: "translateX(-50%)",
+                                                background: "#3da96a",
+                                                zIndex: 0,
+                                            }}
+                                        />
+                                    )}
+                                    <ThemeIcon
+                                        size={44}
+                                        radius="xl"
+                                        variant="transparent"
+                                        style={{
+                                            background: step.iconBg,
+                                            color: step.iconColor,
+                                            border: "3px solid #fff",
+                                            boxShadow: "0 0 0 1px rgba(22, 40, 28, 0.04)",
+                                            position: "relative",
+                                            zIndex: 1,
+                                            flexShrink: 0,
+                                        }}
+                                    >
+                                        <StepIcon size={20} stroke={2} />
+                                    </ThemeIcon>
+                                </Box>
+                                <Paper
+                                    radius="lg"
+                                    px="md"
+                                    py={12}
+                                    ta="left"
+                                    style={{
+                                        flex: 1,
+                                        minWidth: 0,
+                                        background: step.cardBg,
+                                        border: `1px solid ${step.cardBorder}`,
+                                        boxShadow: "0 1px 2px rgba(16, 24, 40, 0.04)",
+                                    }}
+                                >
+                                    <Text fz={12} fw={800} c={step.accent} lh={1.2} mb={2} ta="left">
+                                        {step.num}
+                                    </Text>
+                                    <Text fw={800} fz={15} c="#172033" lh={1.3} mb={4} ta="left">
+                                        {step.title}
+                                    </Text>
+                                    <Text fz="sm" c="#5c6775" lh={1.5} ta="left">
+                                        <JourneyText text={step.text} emphasis={step.emphasis} />
+                                    </Text>
+                                </Paper>
+                            </Box>
+                        );
+                    })}
+                </Box>
+            </Box>
+
+            <SimpleGrid visibleFrom="md" cols={4} spacing="lg">
+                {DONATION_JOURNEY.map((step) => {
+                    const StepIcon = step.Icon;
+                    return (
+                        <Paper
+                            key={step.num}
+                            radius="xl"
+                            p="xl"
+                            h="100%"
+                            style={{
+                                background: step.cardBg,
+                                border: `1px solid ${step.cardBorder}`,
+                                textAlign: "center",
+                            }}
+                        >
+                            <Center mb={16}>
+                                <ThemeIcon
+                                    size={64}
+                                    radius="xl"
+                                    variant="transparent"
+                                    style={{ background: step.iconBg, color: step.iconColor }}
+                                >
+                                    <StepIcon size={28} />
+                                </ThemeIcon>
+                            </Center>
+                            <Text fz={13} fw={800} c={step.accent} mb={8}>{step.num}</Text>
+                            <Text fw={800} fz={16} c="#172033" lh={1.35} mb={10}>{step.title}</Text>
+                            <Divider color={step.divider} size={2} w={36} mx="auto" mb={12} />
+                            <Text size="sm" c="#5c6775" lh={1.55}>
+                                <JourneyText text={step.text} emphasis={step.emphasis} />
+                            </Text>
+                        </Paper>
+                    );
+                })}
+            </SimpleGrid>
+        </>
+    );
+}
+
 function CampaignShowcase({ campaigns = [] }) {
     const [activeIdx, setActiveIdx] = useState(0);
     const timerRef = useRef(null);
@@ -390,95 +590,129 @@ function CampaignShowcase({ campaigns = [] }) {
     const fmtINR = (n) => "₹" + Number(n).toLocaleString("en-IN");
 
     return (
-        <section className="cs-section">
+        <section className="cs-section" style={{ background: "#F9F7E6" }}>
             <div className="cs-container">
                 {/* ── LEFT PANEL ── */}
-                <div className="cs-left">
+                <div className="cs-left" style={{ background: "#F9F7E6" }}>
                     {/* Eyebrow */}
-                    <div className="campaigns-eyebrow">
-                        <span className="campaigns-eyebrow-line" aria-hidden="true" />
-                        <span>{campaign.category || "ACTIVE CAMPAIGN"}</span>
-                        <span className="campaigns-eyebrow-line" aria-hidden="true" />
-                    </div>
+                    <Group gap={8} align="center" mb={12}>
+                        <span className="campaigns-eyebrow-line" aria-hidden="true" style={{ background: "#16834B" }} />
+                        <Text size="xs" fw={800} tt="uppercase" lts={2} style={{ color: "#16834B" }}>
+                            {campaign.category || "Active Campaign"}
+                        </Text>
+                        <span className="campaigns-eyebrow-line" aria-hidden="true" style={{ background: "#16834B" }} />
+                    </Group>
 
-                    {/* Title — animates per campaign */}
-                    <h2 className="cs-title" key={campaign._id || campaign.title}>
+                    {/* Title */}
+                    <Title
+                        order={2}
+                        fw={800}
+                        lh={1.1}
+                        mb={10}
+                        key={campaign._id || campaign.title}
+                        style={{ fontSize: "clamp(32px, 5vw, 52px)", color: "#14532D", letterSpacing: "-0.5px" }}
+                    >
                         {(() => {
                             const words = (campaign.title || "").split(" ");
-                            if (words.length <= 1) return <span className="cs-title-accent">{campaign.title}</span>;
+                            if (words.length <= 1) return (
+                                <Text component="span" inherit style={{ color: "#F5A623" }}>{campaign.title}</Text>
+                            );
                             const mid = Math.ceil(words.length / 2);
                             return (
                                 <>
                                     {words.slice(0, mid).join(" ")}{" "}
-                                    <span className="cs-title-accent">{words.slice(mid).join(" ")}</span>.
+                                    <Text component="span" inherit style={{ color: "#F5A623" }}>
+                                        {words.slice(mid).join(" ")}
+                                    </Text>
+                                    <Text component="span" inherit style={{ color: "#F5A623" }}>.</Text>
                                 </>
                             );
                         })()}
-                    </h2>
+                    </Title>
 
-                    <p className="cs-desc">
-                        <em>
+                    {/* Description */}
+                    <Text
+                        size="md"
+                        fs="italic"
+                        mb={24}
+                        style={{ fontFamily: "'Georgia', serif", lineHeight: 1.6, color: "#16834B" }}
+                    >
                         {campaign.description
                             ? campaign.description.replace(/<[^>]*>/g, "").slice(0, 160) + (campaign.description.length > 160 ? "…" : "")
                             : "Support this cause and make a real difference in the lives of those who need it most."}
-                        </em>
-                    </p>
+                    </Text>
 
                     {/* CTA buttons */}
-                    <div className="cs-actions">
-                        <Link to={campaignLink} className="cs-btn-primary">
-                            Donate Now →
-                        </Link>
-                        <Link to="/campaigns" className="cs-btn-outline">
+                    <Group gap="sm" mb={20} wrap="wrap">
+                        <Button
+                            component={Link}
+                            to={campaignLink}
+                            radius="xl"
+                            size="md"
+                            fw={700}
+                            rightSection={<IconArrowRight size={16} />}
+                            style={{ backgroundColor: "#159447", color: "#fff" }}
+                        >
+                            Donate Now
+                        </Button>
+                        <Button
+                            component={Link}
+                            to="/campaigns"
+                            variant="outline"
+                            radius="xl"
+                            size="md"
+                            fw={600}
+                            style={{ borderColor: "#1a2e1a", color: "#1a2e1a" }}
+                        >
                             View Campaign ◎
-                        </Link>
-                    </div>
+                        </Button>
+                    </Group>
 
                     {/* Info pills */}
-                    <div className="cs-pills">
-                        <span className="cs-pill cs-pill--icon">
-                            <span className="cs-pill-icon-circle">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <circle cx="12" cy="8" r="6"/><path d="M9 12v8l3-2 3 2v-8"/>
-                                </svg>
-                            </span>
-                            Annual 80G Certificate
-                        </span>
-                        <span className="cs-pill cs-pill--icon">
-                            <span className="cs-pill-icon-circle">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M18 2v8a3 3 0 0 1-3 3h-2"/><path d="M15 2v8"/><path d="M12 2v8"/><path d="M6 2v10a3 3 0 0 0 3 3h1"/><path d="M10 22V12"/>
-                                </svg>
-                            </span>
-                            3,600+ Daily Meals
-                        </span>
-                        <span className="cs-pill cs-pill--icon">
-                            <span className="cs-pill-icon-circle">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
-                                </svg>
-                            </span>
-                            100% Ground Impact
-                        </span>
-                    </div>
+                    <Group gap="sm" mb={24} wrap="wrap">
+                        {[
+                            { icon: <IconAward size={14} />, label: "Annual 80G Certificate" },
+                            { icon: <IconToolsKitchen2 size={14} />, label: "3,600+ Daily Meals" },
+                            { icon: <IconMapPin size={14} />, label: "100% Ground Impact" },
+                        ].map(({ icon, label }) => (
+                            <Badge
+                                key={label}
+                                variant="light"
+                                color="forest"
+                                radius="xl"
+                                size="lg"
+                                leftSection={
+                                    <ThemeIcon size={22} radius="xl" variant="filled" color="forest" style={{ marginLeft: -2 }}>
+                                        {icon}
+                                    </ThemeIcon>
+                                }
+                                style={{ paddingLeft: 4, fontWeight: 500 }}
+                            >
+                                {label}
+                            </Badge>
+                        ))}
+                    </Group>
 
                     {/* Stats row */}
-                    <div className="cs-stats-row">
-                        <div className="cs-stat-item">
-                            <span className="cs-stat-num">26K+</span>
-                            <span className="cs-stat-label">ACTIVE SUPPORTERS</span>
-                        </div>
-                        <div className="cs-stat-divider" />
-                        <div className="cs-stat-item">
-                            <span className="cs-stat-num">3,600+</span>
-                            <span className="cs-stat-label">MEALS DISTRIBUTED</span>
-                        </div>
-                        <div className="cs-stat-divider" />
-                        <div className="cs-stat-item">
-                            <span className="cs-stat-num">2,000+</span>
-                            <span className="cs-stat-label">ACTIVE DONORS</span>
-                        </div>
-                    </div>
+                    <Group gap={0} wrap="nowrap">
+                        {[
+                            { num: "26K+", label: "ACTIVE SUPPORTERS" },
+                            { num: "3,600+", label: "MEALS DISTRIBUTED" },
+                            { num: "2,000+", label: "ACTIVE DONORS" },
+                        ].map(({ num, label }, i) => (
+                            <Group key={label} gap={0} wrap="nowrap" align="stretch">
+                                {i > 0 && <Divider orientation="vertical" mx="lg" />}
+                                <Stack gap={2}>
+                                    <Text fw={900} style={{ fontSize: "clamp(22px, 3vw, 32px)", color: "#14532D", lineHeight: 1 }}>
+                                        {num}
+                                    </Text>
+                                    <Text size="xs" fw={700} tt="uppercase" lts={1} style={{ color: "#16834B", opacity: 0.7 }}>
+                                        {label}
+                                    </Text>
+                                </Stack>
+                            </Group>
+                        ))}
+                    </Group>
                 </div>
 
                 {/* ── RIGHT PANEL — campaign card ── */}
@@ -814,23 +1048,52 @@ export default function Home() {
 
                     <div className="campaigns-header-row">
                         <div className="campaigns-header-main">
-                            <div className="campaigns-eyebrow">
+                            {/* ── Eyebrow ── */}
+                            <Group gap={10} align="center" mb={10}>
                                 <span className="campaigns-eyebrow-line" aria-hidden="true" />
-                                <span>ACTIVE CAMPAIGNS</span>
+                                <Text
+                                    size="xs"
+                                    fw={800}
+                                    tt="uppercase"
+                                    lts={2}
+                                    c="green.7"
+                                >
+                                    Active Campaigns
+                                </Text>
                                 <span className="campaigns-eyebrow-line" aria-hidden="true" />
-                            </div>
-                            <h2 className="campaigns-title-text">
-                                Choose your <span className="campaigns-title-accent">impact</span>.
-                            </h2>
-                            <p className="campaigns-sub-text">
-                                <span>every one of them verified</span>
+                            </Group>
+
+                            {/* ── Main heading ── */}
+                            <Title
+                                order={2}
+                                fw={800}
+                                lh={1.1}
+                                style={{ fontSize: "clamp(28px, 5vw, 44px)", color: "#1a2e1a" }}
+                            >
+                                Choose your{" "}
+                                <Text component="span" inherit c="yellow.6">
+                                    impact
+                                </Text>
+                                <Text component="span" inherit c="yellow.6">.</Text>
+                            </Title>
+
+                            {/* ── Sub text ── */}
+                            <Group gap={6} align="center" mt={8}>
+                                <Text
+                                    size="sm"
+                                    fw={600}
+                                    c="green.7"
+                                    fs="italic"
+                                    style={{ fontFamily: "'Georgia', serif" }}
+                                >
+                                    every one of them verified
+                                </Text>
                                 <svg
-                                    className="campaigns-verified-check"
-                                    width="19"
-                                    height="19"
+                                    width="16"
+                                    height="16"
                                     viewBox="0 0 24 24"
                                     fill="none"
-                                    stroke="currentColor"
+                                    stroke="#16a34a"
                                     strokeWidth="2.8"
                                     strokeLinecap="round"
                                     strokeLinejoin="round"
@@ -838,38 +1101,40 @@ export default function Home() {
                                 >
                                     <polyline points="20 6 9 17 4 12" />
                                 </svg>
-                            </p>
+                            </Group>
                         </div>
                         <div className="campaigns-header-side">
-                            <button
-                                type="button"
-                                className="campaigns-nav-circle"
-                                onClick={() => scrollCampaigns("prev")}
-                                aria-label="Previous campaigns"
-                            >
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                    <line x1="19" y1="12" x2="5" y2="12" />
-                                    <polyline points="12 19 5 12 12 5" />
-                                </svg>
-                            </button>
-                            <button
-                                type="button"
-                                className="campaigns-nav-circle"
-                                onClick={() => scrollCampaigns("next")}
-                                aria-label="Next campaigns"
-                            >
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                    <line x1="5" y1="12" x2="19" y2="12" />
-                                    <polyline points="12 5 19 12 12 19" />
-                                </svg>
-                            </button>
-                            <Link to="/campaigns" className="view-all-campaigns-btn">
-                                <span>All Campaigns</span>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <line x1="5" y1="12" x2="19" y2="12" />
-                                    <polyline points="12 5 19 12 12 19" />
-                                </svg>
-                            </Link>
+                            <Group gap={10} align="center">
+                                <ActionIcon
+                                    variant="default"
+                                    size={40}
+                                    radius="xl"
+                                    onClick={() => scrollCampaigns("prev")}
+                                    aria-label="Previous campaigns"
+                                >
+                                    <IconChevronLeft size={18} />
+                                </ActionIcon>
+                                <ActionIcon
+                                    variant="default"
+                                    size={40}
+                                    radius="xl"
+                                    onClick={() => scrollCampaigns("next")}
+                                    aria-label="Next campaigns"
+                                >
+                                    <IconChevronRight size={18} />
+                                </ActionIcon>
+                                <Button
+                                    component={Link}
+                                    to="/campaigns"
+                                    color="forest"
+                                    radius="xl"
+                                    size="md"
+                                    fw={700}
+                                    rightSection={<IconArrowRight size={16} />}
+                                >
+                                    All Campaigns
+                                </Button>
+                            </Group>
                         </div>
                     </div>
 
@@ -913,72 +1178,31 @@ export default function Home() {
             {/* ── 4b. WHAT HAPPENS AFTER YOU DONATE ─────────────────── */}
             <section className="whd-section">
                 <div className="whd-container">
-                    <h2 className="whd-title">What Happens After You <span style={{color:"#15803d"}}>Donate?</span></h2>
-                    <p className="whd-sub">From your contribution to real change – together, every step creates impact. ✓</p>
 
-                    <div className="whd-steps">
-                        {/* Step 1 */}
-                        <div className="whd-card whd-card--green">
-                            <div className="whd-icon-wrap whd-icon-wrap--green">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                                    <path d="M12 21.23V5.67" opacity="0"/>
-                                </svg>
-                            </div>
-                            <div className="whd-step-num whd-step-num--green">01</div>
-                            <h3 className="whd-step-title">You Donate</h3>
-                            <div className="whd-step-line whd-step-line--green"/>
-                            <p className="whd-step-desc">Your contribution makes a <strong>meaningful difference</strong>.</p>
-                        </div>
+                    <Stack align="center" gap={8} mb={{ base: 28, md: 48 }} px={{ base: 4, sm: 0 }}>
+                        <Group gap={10} align="center" wrap="nowrap">
+                            <span className="campaigns-eyebrow-line" />
+                            <Text size="xs" fw={800} tt="uppercase" lts={1.6} c="forest.5">
+                                Your Impact Journey
+                            </Text>
+                            <span className="campaigns-eyebrow-line" />
+                        </Group>
+                        <Title
+                            order={2}
+                            fw={800}
+                            ta="center"
+                            lh={1.15}
+                            style={{ fontSize: "clamp(26px, 6vw, 38px)", color: "#1a2e1a", letterSpacing: "-0.4px" }}
+                        >
+                            What Happens After You{" "}
+                            <Text component="span" inherit c="forest.4">Donate?</Text>
+                        </Title>
+                        <Text c="dimmed" size="sm" ta="center" maw={440} lh={1.55}>
+                            From your contribution to real change. Together, every step creates impact.
+                        </Text>
+                    </Stack>
 
-                        {/* Step 2 */}
-                        <div className="whd-card whd-card--orange">
-                            <div className="whd-icon-wrap whd-icon-wrap--orange">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-                                    <circle cx="9" cy="7" r="4"/>
-                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                                </svg>
-                            </div>
-                            <div className="whd-step-num whd-step-num--orange">02</div>
-                            <h3 className="whd-step-title">Grassroot Partner Receives</h3>
-                            <div className="whd-step-line whd-step-line--orange"/>
-                            <p className="whd-step-desc">Your donation reaches our trusted <strong>grassroots partners</strong>.</p>
-                        </div>
-
-                        {/* Step 3 */}
-                        <div className="whd-card whd-card--dark">
-                            <div className="whd-icon-wrap whd-icon-wrap--dark">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                    <polyline points="14 2 14 8 20 8"/>
-                                    <circle cx="10" cy="17" r="2"/>
-                                    <path d="M20 17h-6"/>
-                                </svg>
-                            </div>
-                            <div className="whd-step-num whd-step-num--dark">03</div>
-                            <h3 className="whd-step-title">You Receive an Acknowledgement</h3>
-                            <div className="whd-step-line whd-step-line--dark"/>
-                            <p className="whd-step-desc">You will receive an instant receipt upon donation and a follow-up call &amp; mail to express our gratitude.</p>
-                        </div>
-
-                        {/* Step 4 */}
-                        <div className="whd-card whd-card--gray">
-                            <div className="whd-icon-wrap whd-icon-wrap--gray">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <line x1="18" y1="20" x2="18" y2="10"/>
-                                    <line x1="12" y1="20" x2="12" y2="4"/>
-                                    <line x1="6" y1="20" x2="6" y2="14"/>
-                                    <polyline points="22 10 18 6 14 10"/>
-                                </svg>
-                            </div>
-                            <div className="whd-step-num whd-step-num--gray">04</div>
-                            <h3 className="whd-step-title">We Share Quarterly Highlights with You</h3>
-                            <div className="whd-step-line whd-step-line--gray"/>
-                            <p className="whd-step-desc">Stay updated with impact stories and progress updates.</p>
-                        </div>
-                    </div>
+                    <DonationJourney />
                 </div>
             </section>
 
@@ -994,55 +1218,101 @@ export default function Home() {
             <OurStoriesSlider />
 
             {/* ── 7. SOCIAL PROOF STATS ─────────────────────────────── */}
-            <section className="sps-section">
-                <div className="sps-container">
-                    {/* Instagram */}
-                    <div className="sps-card sps-card--active">
-                        <div className="sps-icon-circle">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f5a623" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
-                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
-                            </svg>
-                        </div>
-                        <div className="sps-num">61.8K+</div>
-                        <div className="sps-label">INSTAGRAM</div>
-                    </div>
-
-                    {/* Meals Distributed */}
-                    <div className="sps-card">
-                        <div className="sps-icon-circle">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f5a623" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M18 2v8a3 3 0 0 1-3 3h-2"/><path d="M15 2v8"/><path d="M12 2v8"/><path d="M6 2v10a3 3 0 0 0 3 3h1"/><path d="M10 22V12"/>
-                            </svg>
-                        </div>
-                        <div className="sps-num">3,600+</div>
-                        <div className="sps-label">MEALS DISTRIBUTED</div>
-                    </div>
-
-                    {/* Active Donors */}
-                    <div className="sps-card">
-                        <div className="sps-icon-circle">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f5a623" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                            </svg>
-                        </div>
-                        <div className="sps-num">2,000+</div>
-                        <div className="sps-label">ACTIVE DONORS</div>
-                    </div>
-
-                    {/* Facebook */}
-                    <div className="sps-card">
-                        <div className="sps-icon-circle">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f5a623" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-                            </svg>
-                        </div>
-                        <div className="sps-num">24K+</div>
-                        <div className="sps-label">FACEBOOK</div>
-                    </div>
-                </div>
-            </section>
+            <Box
+                py={56}
+                px={{ base: 16, sm: 24 }}
+                style={{
+                    background: "linear-gradient(135deg, #0d3d22 0%, #0a5c30 50%, #0d3d22 100%)",
+                }}
+            >
+                <SimpleGrid
+                    cols={{ base: 2, sm: 2, md: 4 }}
+                    spacing="lg"
+                    style={{ maxWidth: 1100, margin: "0 auto" }}
+                >
+                    {[
+                        {
+                            icon: <IconBrandInstagram size={26} />,
+                            num: "61.8K+",
+                            label: "Instagram",
+                            active: true,
+                        },
+                        {
+                            icon: <IconToolsKitchen2 size={26} />,
+                            num: "3,600+",
+                            label: "Meals Distributed",
+                        },
+                        {
+                            icon: <IconHeart size={26} />,
+                            num: "2,000+",
+                            label: "Active Donors",
+                        },
+                        {
+                            icon: <IconBrandFacebook size={26} />,
+                            num: "24K+",
+                            label: "Facebook",
+                        },
+                    ].map(({ icon, num, label, active }) => (
+                        <Paper
+                            key={label}
+                            radius="xl"
+                            p="xl"
+                            ta="center"
+                            style={{
+                                background: active
+                                    ? "rgba(255,255,255,0.13)"
+                                    : "rgba(255,255,255,0.07)",
+                                border: "1px solid rgba(255,255,255,0.12)",
+                                backdropFilter: "blur(8px)",
+                                transition: "transform 0.2s, background 0.2s",
+                                cursor: "default",
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.transform = "translateY(-6px)";
+                                e.currentTarget.style.background = "rgba(255,255,255,0.18)";
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.transform = "translateY(0)";
+                                e.currentTarget.style.background = active
+                                    ? "rgba(255,255,255,0.13)"
+                                    : "rgba(255,255,255,0.07)";
+                            }}
+                        >
+                            <Center mb={12}>
+                                <ThemeIcon
+                                    size={52}
+                                    radius="xl"
+                                    style={{
+                                        background: "rgba(245,166,35,0.15)",
+                                        border: "1.5px solid rgba(245,166,35,0.3)",
+                                        color: "#f5a623",
+                                    }}
+                                    variant="transparent"
+                                >
+                                    {icon}
+                                </ThemeIcon>
+                            </Center>
+                            <Text
+                                fw={900}
+                                c="white"
+                                style={{ fontSize: "clamp(24px, 3.5vw, 36px)", lineHeight: 1.1 }}
+                            >
+                                {num}
+                            </Text>
+                            <Text
+                                size="xs"
+                                fw={700}
+                                tt="uppercase"
+                                lts={1.5}
+                                mt={6}
+                                style={{ color: "rgba(255,255,255,0.6)" }}
+                            >
+                                {label}
+                            </Text>
+                        </Paper>
+                    ))}
+                </SimpleGrid>
+            </Box>
 
         </div>
     );

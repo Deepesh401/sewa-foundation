@@ -2,288 +2,449 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import AuthModal from "./AuthModal";
+
+import {
+    ActionIcon,
+    Avatar,
+    Box,
+    Burger,
+    Button,
+    Divider,
+    Drawer,
+    Group,
+    Menu,
+    Paper,
+    Stack,
+    Text,
+    TextInput,
+    UnstyledButton,
+    Collapse,
+} from "@mantine/core";
+import {
+    IconSearch,
+    IconUser,
+    IconHeart,
+    IconChevronDown,
+    IconLayoutDashboard,
+    IconReceipt,
+    IconLogout,
+    IconX,
+    IconShieldCheck,
+} from "@tabler/icons-react";
 import "./Navbar.css";
 
-export default function Navbar() {
-    const [menuOpen, setMenuOpen] = useState(false);
-    const [aboutOpen, setAboutOpen] = useState(false);
-    const [searchOpen, setSearchOpen] = useState(false);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [authOpen, setAuthOpen] = useState(false);
-    const [profileOpen, setProfileOpen] = useState(false);
-    const navigate = useNavigate();
-    const searchInput = useRef(null);
-    const { user, logout } = useAuth();
+const NAV_LINKS = [
+    { to: "/", label: "Home", end: true },
+    { to: "/campaigns", label: "Campaigns" },
+    { to: "/monthly-giving", label: "Monthly Giving" },
+    { to: "/gallery", label: "Gallery" },
+    { to: "/volunteer", label: "Volunteer" },
+    { to: "/contact", label: "Contact" },
+];
 
-    // Focus search input when it opens
+const ABOUT_LINKS = [
+    { to: "/about", label: "About Us" },
+    { to: "/certifications", label: "Certifications" },
+    { to: "/blog", label: "Blog" },
+];
+
+export default function Navbar() {
+    const [drawerOpen, setDrawerOpen]   = useState(false);
+    const [searchOpen, setSearchOpen]   = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [authOpen, setAuthOpen]       = useState(false);
+    const [aboutOpen, setAboutOpen]     = useState(false);
+    const navigate  = useNavigate();
+    const searchRef = useRef(null);
+    const { user, logout }  = useAuth();
+
     useEffect(() => {
-        if (searchOpen) searchInput.current?.focus();
+        if (searchOpen) setTimeout(() => searchRef.current?.focus(), 80);
     }, [searchOpen]);
 
-    // Close everything on Escape
     useEffect(() => {
-        const onKey = (e) => {
-            if (e.key !== "Escape") return;
-            setMenuOpen(false);
-            setAboutOpen(false);
-            setSearchOpen(false);
+        const fn = (e) => {
+            if (e.key === "Escape") { setSearchOpen(false); setDrawerOpen(false); }
         };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
+        window.addEventListener("keydown", fn);
+        return () => window.removeEventListener("keydown", fn);
     }, []);
 
-    const closeMobile = () => { setMenuOpen(false); setAboutOpen(false); };
-
-    const handleSearchSubmit = (e) => {
+    const handleSearch = (e) => {
         e.preventDefault();
         if (searchQuery.trim()) {
             navigate(`/campaigns?search=${encodeURIComponent(searchQuery.trim())}`);
             setSearchOpen(false);
             setSearchQuery("");
-            setMenuOpen(false);
+            setDrawerOpen(false);
         }
     };
 
-    return (
-        <header className="site-navbar-header">
-            <div className="site-navbar-container">
+    const isAdmin = [
+        import.meta.env.VITE_ADMIN_EMAIL,
+        import.meta.env.VITE_ADMIN_EMAIL_2,
+    ].filter(Boolean).map((e) => e.toLowerCase()).includes(user?.email?.toLowerCase());
 
-                {/* ── Logo — outside nav bar ── */}
-                <Link to="/" className="site-navbar-brand" onClick={closeMobile}>
+    const closeDrawer = () => setDrawerOpen(false);
+
+    return (
+        <>
+            <Box
+                component="header"
+                style={{
+                    position: "sticky",
+                    top: 0,
+                    zIndex: 200,
+                    background: "#fff",
+                    borderBottom: "1px solid #e8ede4",
+                    boxShadow: "0 1px 12px rgba(0,0,0,0.06)",
+                }}
+            >
+                <Box px={{ base: 16, sm: 24, md: 40 }} py={12}>
+                    <Group justify="space-between" align="center" wrap="nowrap">
+
+                        {/* ── Logo ── */}
+                        <Link to="/" style={{ display: "flex", alignItems: "center", textDecoration: "none", flexShrink: 0 }}>
+                            <img
+                                src="/images/sewaam_foundation_logo_dark_text_transparent.png"
+                                alt="Sewaam Foundation"
+                                style={{ height: 42 }}
+                                onError={(e) => { e.currentTarget.src = "/images/sewaam-logo.svg"; }}
+                            />
+                        </Link>
+
+                        {/* ── Desktop nav links ── */}
+                        <Group gap={2} visibleFrom="md" style={{
+                            background: "#f7faf7",
+                            border: "1.5px solid #d4e8d0",
+                            borderRadius: 999,
+                            padding: "5px 10px",
+                        }}>
+                            {NAV_LINKS.map(({ to, label, end }) => (
+                                <NavLink key={to} to={to} end={end}>
+                                    {({ isActive }) => (
+                                        <UnstyledButton
+                                            px={14}
+                                            py={7}
+                                            style={{
+                                                borderRadius: 999,
+                                                fontWeight: isActive ? 700 : 500,
+                                                fontSize: 14,
+                                                color: isActive ? "#15803d" : "#374151",
+                                                background: isActive ? "#fff" : "transparent",
+                                                boxShadow: isActive ? "0 1px 6px rgba(0,0,0,0.08)" : "none",
+                                                border: isActive ? "1px solid #d4e8d0" : "1px solid transparent",
+                                                transition: "all 0.15s",
+                                                textDecoration: "none",
+                                                display: "block",
+                                            }}
+                                        >
+                                            {label}
+                                        </UnstyledButton>
+                                    )}
+                                </NavLink>
+                            ))}
+
+                            {/* About Us dropdown */}
+                            <Menu shadow="md" radius="lg" width={180} withinPortal>
+                                <Menu.Target>
+                                    <UnstyledButton
+                                        px={14}
+                                        py={7}
+                                        style={{
+                                            borderRadius: 999,
+                                            fontWeight: 500,
+                                            fontSize: 14,
+                                            color: "#374151",
+                                            background: "transparent",
+                                            border: "1px solid transparent",
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: 4,
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        About Us <IconChevronDown size={13} />
+                                    </UnstyledButton>
+                                </Menu.Target>
+                                <Menu.Dropdown>
+                                    {ABOUT_LINKS.map(({ to, label }) => (
+                                        <Menu.Item key={to} component={Link} to={to} fw={500} fz={14}>
+                                            {label}
+                                        </Menu.Item>
+                                    ))}
+                                </Menu.Dropdown>
+                            </Menu>
+                        </Group>
+
+                        {/* ── Right actions ── */}
+                        <Group gap={8} wrap="nowrap" align="center">
+
+                            {/* Search */}
+                            <ActionIcon
+                                variant="subtle"
+                                color="gray"
+                                size="lg"
+                                radius="xl"
+                                aria-label="Search"
+                                onClick={() => setSearchOpen((o) => !o)}
+                            >
+                                <IconSearch size={18} />
+                            </ActionIcon>
+
+                            {/* User / Avatar */}
+                            {user ? (
+                                <Menu shadow="lg" radius="lg" width={220} withinPortal position="bottom-end">
+                                    <Menu.Target>
+                                        <Avatar
+                                            color="forest"
+                                            radius="xl"
+                                            size={36}
+                                            style={{ cursor: "pointer", fontWeight: 800 }}
+                                        >
+                                            {user.name.charAt(0).toUpperCase()}
+                                        </Avatar>
+                                    </Menu.Target>
+                                    <Menu.Dropdown>
+                                        <Box px={12} py={8}>
+                                            <Text fw={700} size="sm">{user.name}</Text>
+                                            <Text size="xs" c="dimmed">{user.email}</Text>
+                                        </Box>
+                                        <Divider />
+                                        {isAdmin && (
+                                            <Menu.Item
+                                                component={Link}
+                                                to="/sewaam-mgmt"
+                                                leftSection={<IconShieldCheck size={15} />}
+                                                fw={700}
+                                                c="forest.6"
+                                            >
+                                                Admin Panel
+                                            </Menu.Item>
+                                        )}
+                                        <Menu.Item
+                                            component={Link}
+                                            to="/my-donations"
+                                            leftSection={<IconReceipt size={15} />}
+                                        >
+                                            My Donations
+                                        </Menu.Item>
+                                        <Divider />
+                                        <Menu.Item
+                                            leftSection={<IconLogout size={15} />}
+                                            color="red"
+                                            onClick={() => logout()}
+                                        >
+                                            Sign Out
+                                        </Menu.Item>
+                                    </Menu.Dropdown>
+                                </Menu>
+                            ) : (
+                                <ActionIcon
+                                    variant="subtle"
+                                    color="gray"
+                                    size="lg"
+                                    radius="xl"
+                                    aria-label="Login"
+                                    onClick={() => setAuthOpen(true)}
+                                >
+                                    <IconUser size={18} />
+                                </ActionIcon>
+                            )}
+
+                            {/* Donate Now */}
+                            <Button
+                                component={Link}
+                                to="/campaigns"
+                                radius="xl"
+                                size="sm"
+                                fw={700}
+                                visibleFrom="sm"
+                                rightSection={<IconHeart size={14} />}
+                                style={{ backgroundColor: "#6abf30", color: "#fff" }}
+                            >
+                                Donate Now
+                            </Button>
+
+                            {/* Hamburger */}
+                            <Burger
+                                opened={drawerOpen}
+                                onClick={() => setDrawerOpen((o) => !o)}
+                                size="sm"
+                                hiddenFrom="md"
+                                aria-label="Toggle menu"
+                            />
+                        </Group>
+                    </Group>
+
+                    {/* ── Search bar ── */}
+                    <Collapse in={searchOpen}>
+                        <Box component="form" onSubmit={handleSearch} mt={12}>
+                            <TextInput
+                                ref={searchRef}
+                                placeholder="Search campaigns, stories…"
+                                leftSection={<IconSearch size={16} />}
+                                rightSection={
+                                    <ActionIcon variant="subtle" color="gray" onClick={() => setSearchOpen(false)}>
+                                        <IconX size={14} />
+                                    </ActionIcon>
+                                }
+                                radius="xl"
+                                size="sm"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                style={{ maxWidth: 480 }}
+                            />
+                        </Box>
+                    </Collapse>
+                </Box>
+            </Box>
+
+            {/* ── Mobile Drawer ── */}
+            <Drawer
+                opened={drawerOpen}
+                onClose={closeDrawer}
+                title={
                     <img
                         src="/images/sewaam_foundation_logo_dark_text_transparent.png"
                         alt="Sewaam Foundation"
-                        className="site-navbar-logo"
-                        onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/images/sewaam-logo.svg"; }}
+                        style={{ height: 36 }}
                     />
-                </Link>
-
-                {/* ── Desktop Nav ──────────────────────────── */}
-                <nav className={`site-nav-links ${menuOpen ? "open" : ""}`} aria-label="Main navigation">
-
-                    <NavLink to="/" end className={({ isActive }) => `site-nav-link${isActive ? " active" : ""}`} onClick={closeMobile}>
-                        Home
-                    </NavLink>
-
-                    <NavLink to="/campaigns" className={({ isActive }) => `site-nav-link${isActive ? " active" : ""}`} onClick={closeMobile}>
-                        Campaigns
-                    </NavLink>
-
-                    <NavLink to="/monthly-giving" className={({ isActive }) => `site-nav-link${isActive ? " active" : ""}`} onClick={closeMobile}>
-                        Monthly Giving
-                    </NavLink>
-
-                    <NavLink to="/gallery" className={({ isActive }) => `site-nav-link${isActive ? " active" : ""}`} onClick={closeMobile}>
-                        Gallery
-                    </NavLink>
-
-                    {/* About Us with dropdown */}
-                    <div className="site-nav-dropdown-wrap">
-                        <button
-                            type="button"
-                            className="site-nav-link dropdown-trigger"
-                            aria-expanded={aboutOpen}
-                            onClick={() => setAboutOpen((o) => !o)}
-                        >
-                            About Us
-                            <svg
-                                className={`dropdown-chevron-svg${aboutOpen ? " rotated" : ""}`}
-                                width="14" height="14" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" strokeWidth="2.5"
-                                strokeLinecap="round" strokeLinejoin="round"
-                            >
-                                <polyline points="6 9 12 15 18 9" />
-                            </svg>
-                        </button>
-
-                        {aboutOpen && (
-                            <div className="site-nav-dropdown-menu">
-                                <Link to="/about" className="dropdown-item" onClick={closeMobile}>About Us</Link>
-                                <Link to="/certifications" className="dropdown-item" onClick={closeMobile}>Certifications</Link>
-                                <Link to="/blog" className="dropdown-item" onClick={closeMobile}>Blog</Link>
-                            </div>
-                        )}
-                    </div>
-
-                    <NavLink to="/volunteer" className={({ isActive }) => `site-nav-link${isActive ? " active" : ""}`} onClick={closeMobile}>
-                        Volunteer
-                    </NavLink>
-
-                    <NavLink to="/contact" className={({ isActive }) => `site-nav-link${isActive ? " active" : ""}`} onClick={closeMobile}>
-                        Contact
-                    </NavLink>
-
-                    {/* Mobile-only donate */}
-                    <Link to="/campaigns" className="mobile-donate-btn" onClick={closeMobile}>
-                        Donate Now ♥
-                    </Link>
-
-                    {/* Mobile-only login / account */}
-                    {user ? (
-                        <div className="mobile-user-section">
-                            <div className="mobile-user-info">
-                                <span className="mobile-user-avatar">{user.name.charAt(0).toUpperCase()}</span>
-                                <div>
-                                    <div className="mobile-user-name">{user.name}</div>
-                                    <div className="mobile-user-email">{user.email}</div>
-                                </div>
-                            </div>
-                            <Link to="/my-donations" className="mobile-account-link" onClick={closeMobile}>
-                                My Donations
-                            </Link>
-                            <button className="mobile-signout-btn" onClick={() => { logout(); closeMobile(); }}>
-                                Sign Out
-                            </button>
-                        </div>
-                    ) : (
-                        <button
-                            className="mobile-login-btn"
-                            onClick={() => { setAuthOpen(true); closeMobile(); }}
-                        >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                <circle cx="12" cy="7" r="4" />
-                            </svg>
-                            Login / Sign Up
-                        </button>
-                    )}
-                </nav>
-
-                {/* ── Right Actions ────────────────────────── */}
-                <div className="site-navbar-actions">
-
-                    {/* Search icon button */}
-                    <button
-                        type="button"
-                        className="nav-icon-circle-btn"
-                        aria-label="Search"
-                        aria-expanded={searchOpen}
-                        onClick={() => setSearchOpen((o) => !o)}
-                    >
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="11" cy="11" r="8" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                    </button>
-
-                    {/* User / account icon button */}
-                    {user ? (
-                        <div style={{ position: "relative" }}>
-                            <button
-                                className="nav-icon-circle-btn nav-user-avatar"
-                                onClick={() => setProfileOpen(o => !o)}
-                                aria-label="My account"
-                                style={{ background: "#2d7a1f", color: "#fff", fontWeight: 800, fontSize: 16, border: "none" }}
-                            >
-                                {user.name.charAt(0).toUpperCase()}
-                            </button>
-                            {profileOpen && (
-                                <div className="nav-profile-dropdown">
-                                    <div className="nav-profile-name">{user.name}</div>
-                                    <div className="nav-profile-email">{user.email}</div>
-                                    <hr style={{ margin: "8px 0", border: "none", borderTop: "1px solid #eee" }} />
-
-                                    {/* Admin Panel link — only for admin emails */}
-                                    {[
-                                        import.meta.env.VITE_ADMIN_EMAIL,
-                                        import.meta.env.VITE_ADMIN_EMAIL_2,
-                                    ].filter(Boolean).map(e => e.toLowerCase()).includes(user.email?.toLowerCase()) && (
-                                        <Link
-                                            to="/sewaam-mgmt"
-                                            className="nav-profile-item"
-                                            style={{ color: "#15803d", fontWeight: 700 }}
-                                            onClick={() => setProfileOpen(false)}
-                                        >
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: "8px", verticalAlign: "middle" }}>
-                                                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
-                                            </svg>
-                                            Admin Panel
-                                        </Link>
-                                    )}
-
-                                    <Link to="/my-donations" className="nav-profile-item" onClick={() => setProfileOpen(false)}>
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: "8px", verticalAlign: "middle" }}>
-                                            <path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" />
-                                            <path d="m7 20 1.6-1.4c.5-.4 1.1-.6 1.7-.6h5.1c1.5 0 2.8-.8 3.5-2l2.6-4.5c.3-.5.1-1.1-.4-1.4-.4-.2-1-.1-1.3.3l-2.4 3.2" />
-                                            <path d="M14.5 3.5c1.4-1.4 3.6-1.4 5 0s1.4 3.6 0 5L17 11l-2.5-2.5 0 0c-1.4-1.4-1.4-3.6 0-5z" fill="currentColor" />
-                                        </svg>
-                                        My Donations
-                                    </Link>
-                                    <button className="nav-profile-item nav-profile-logout" onClick={() => { logout(); setProfileOpen(false); }}>
-                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: "8px", verticalAlign: "middle" }}>
-                                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                                            <polyline points="16 17 21 12 16 7" />
-                                            <line x1="21" y1="12" x2="9" y2="12" />
-                                        </svg>
-                                        Sign Out
-                                    </button>
-                                </div>
+                }
+                position="right"
+                size="xs"
+                radius="lg"
+                overlayProps={{ blur: 3 }}
+            >
+                <Stack gap={4}>
+                    {NAV_LINKS.map(({ to, label, end }) => (
+                        <NavLink key={to} to={to} end={end} onClick={closeDrawer}>
+                            {({ isActive }) => (
+                                <UnstyledButton
+                                    w="100%"
+                                    px={14}
+                                    py={10}
+                                    style={{
+                                        borderRadius: 10,
+                                        fontWeight: isActive ? 700 : 500,
+                                        fontSize: 15,
+                                        color: isActive ? "#15803d" : "#374151",
+                                        background: isActive ? "#e8f5ee" : "transparent",
+                                        textDecoration: "none",
+                                        display: "block",
+                                    }}
+                                >
+                                    {label}
+                                </UnstyledButton>
                             )}
-                        </div>
+                        </NavLink>
+                    ))}
+
+                    {/* About Us collapsible */}
+                    <UnstyledButton
+                        w="100%"
+                        px={14}
+                        py={10}
+                        style={{
+                            borderRadius: 10,
+                            fontWeight: 500,
+                            fontSize: 15,
+                            color: "#374151",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                        }}
+                        onClick={() => setAboutOpen((o) => !o)}
+                    >
+                        About Us
+                        <IconChevronDown size={15} style={{ transform: aboutOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} />
+                    </UnstyledButton>
+                    <Collapse in={aboutOpen}>
+                        <Stack gap={2} pl={14}>
+                            {ABOUT_LINKS.map(({ to, label }) => (
+                                <UnstyledButton
+                                    key={to}
+                                    component={Link}
+                                    to={to}
+                                    px={12}
+                                    py={8}
+                                    onClick={closeDrawer}
+                                    style={{ borderRadius: 8, fontSize: 14, color: "#374151", textDecoration: "none", display: "block" }}
+                                >
+                                    {label}
+                                </UnstyledButton>
+                            ))}
+                        </Stack>
+                    </Collapse>
+
+                    <Divider my={8} />
+
+                    {user ? (
+                        <>
+                            <Group gap={10} px={14} py={8}>
+                                <Avatar color="forest" radius="xl" size={38}>{user.name.charAt(0).toUpperCase()}</Avatar>
+                                <Box>
+                                    <Text fw={700} size="sm">{user.name}</Text>
+                                    <Text size="xs" c="dimmed">{user.email}</Text>
+                                </Box>
+                            </Group>
+                            {isAdmin && (
+                                <UnstyledButton
+                                    component={Link}
+                                    to="/sewaam-mgmt"
+                                    onClick={closeDrawer}
+                                    px={14} py={10}
+                                    style={{ borderRadius: 10, fontSize: 14, fontWeight: 700, color: "#15803d", display: "flex", alignItems: "center", gap: 8, textDecoration: "none" }}
+                                >
+                                    <IconShieldCheck size={16} /> Admin Panel
+                                </UnstyledButton>
+                            )}
+                            <UnstyledButton
+                                component={Link}
+                                to="/my-donations"
+                                onClick={closeDrawer}
+                                px={14} py={10}
+                                style={{ borderRadius: 10, fontSize: 14, fontWeight: 500, color: "#374151", display: "flex", alignItems: "center", gap: 8, textDecoration: "none" }}
+                            >
+                                <IconReceipt size={16} /> My Donations
+                            </UnstyledButton>
+                            <UnstyledButton
+                                px={14} py={10}
+                                onClick={() => { logout(); closeDrawer(); }}
+                                style={{ borderRadius: 10, fontSize: 14, fontWeight: 500, color: "#dc2626", display: "flex", alignItems: "center", gap: 8 }}
+                            >
+                                <IconLogout size={16} /> Sign Out
+                            </UnstyledButton>
+                        </>
                     ) : (
-                        <button
-                            className="nav-icon-circle-btn"
-                            aria-label="Login"
-                            onClick={() => setAuthOpen(true)}
+                        <Button
+                            fullWidth
+                            variant="light"
+                            color="forest"
+                            radius="xl"
+                            leftSection={<IconUser size={15} />}
+                            onClick={() => { setAuthOpen(true); closeDrawer(); }}
                         >
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                                <circle cx="12" cy="7" r="4" />
-                            </svg>
-                        </button>
+                            Login / Sign Up
+                        </Button>
                     )}
 
-                    {/* Orange Donate Now button */}
-                    <Link to="/campaigns" className="navbar-donate-pill-btn">
-                        Donate Now
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.27 2 8.5 2 5.41 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.08C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.41 22 8.5c0 3.77-3.4 6.86-8.55 11.53L12 21.35z" />
-                        </svg>
-                    </Link>
-
-                    {/* Hamburger */}
-                    <button
-                        type="button"
-                        className="mobile-hamburger-btn"
-                        onClick={() => setMenuOpen((o) => !o)}
-                        aria-label="Toggle menu"
-                        aria-expanded={menuOpen}
+                    <Button
+                        component={Link}
+                        to="/campaigns"
+                        radius="xl"
+                        fullWidth
+                        mt={4}
+                        rightSection={<IconHeart size={14} />}
+                        onClick={closeDrawer}
+                        style={{ backgroundColor: "#6abf30", color: "#fff" }}
                     >
-                        <span className={`bar${menuOpen ? " open" : ""}`} />
-                        <span className={`bar${menuOpen ? " open" : ""}`} />
-                        <span className={`bar${menuOpen ? " open" : ""}`} />
-                    </button>
-                </div>
-            </div>
+                        Donate Now
+                    </Button>
+                </Stack>
+            </Drawer>
 
-            {/* ── Search bar dropdown ───────────────────── */}
-            {searchOpen && (
-                <form
-                    className="site-search-bar"
-                    role="search"
-                    onSubmit={handleSearchSubmit}
-                >
-                    <div className="site-search-inner">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="11" cy="11" r="8" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                        <input
-                            ref={searchInput}
-                            id="site-search"
-                            className="site-search-input"
-                            placeholder="Search campaigns, projects and stories…"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                        <button type="submit" className="site-search-go">Search</button>
-                        <button type="button" className="site-search-close" onClick={() => setSearchOpen(false)} aria-label="Close search">✕</button>
-                    </div>
-                </form>
-            )}
-
-            {/* ── Auth Modal ────────────────────────────── */}
             {authOpen && <AuthModal onClose={() => setAuthOpen(false)} />}
-        </header>
+        </>
     );
 }

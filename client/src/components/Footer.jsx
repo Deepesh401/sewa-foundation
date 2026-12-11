@@ -1,5 +1,35 @@
 import { Link } from "react-router-dom";
+import { ActionIcon, Group } from "@mantine/core";
+import {
+    IconBrandFacebook,
+    IconBrandX,
+    IconBrandInstagram,
+    IconBrandYoutube,
+} from "@tabler/icons-react";
 import "./Footer.css";
+
+const SOCIALS = [
+    {
+        href: "https://www.facebook.com/sewaamfoundation",
+        label: "Facebook",
+        icon: <IconBrandFacebook size={22} />,
+    },
+    {
+        href: "https://www.x.com/sewaamfoundation",
+        label: "X (Twitter)",
+        icon: <IconBrandX size={20} />,
+    },
+    {
+        href: "https://www.youtube.com/@Sewaamfoundation",
+        label: "YouTube",
+        icon: <IconBrandYoutube size={22} />,
+    },
+    {
+        href: "https://www.instagram.com/sewaamfoundation/",
+        label: "Instagram",
+        icon: <IconBrandInstagram size={22} />,
+    },
+];
 
 export default function Footer() {
     return (
@@ -29,42 +59,36 @@ export default function Footer() {
                     </p>
 
                     {/* Social links */}
-                    <div className="footer-socials">
-                        {/* Facebook */}
-                        <a href="https://www.facebook.com/sewaamfoundation" target="_blank" rel="noopener noreferrer" className="footer-social-icon footer-social-icon--fb" aria-label="Facebook">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-                            </svg>
-                        </a>
-                        {/* LinkedIn */}
-                        <a href="https://www.linkedin.com/company/sewaamfoundation" target="_blank" rel="noopener noreferrer" className="footer-social-icon footer-social-icon--li" aria-label="LinkedIn">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-                                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
-                                <rect x="2" y="9" width="4" height="12"/>
-                                <circle cx="4" cy="4" r="2"/>
-                            </svg>
-                        </a>
-                        {/* X (Twitter) */}
-                        <a href="https://www.x.com/sewaamfoundation" target="_blank" rel="noopener noreferrer" className="footer-social-icon footer-social-icon--x" aria-label="X (Twitter)">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L2.0 2.25h6.955l4.265 5.633L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/>
-                            </svg>
-                        </a>
-                        {/* Instagram */}
-                        <a href="https://www.instagram.com/sewaamfoundation/" target="_blank" rel="noopener noreferrer" className="footer-social-icon footer-social-icon--ig" aria-label="Instagram">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" fill="none" stroke="currentColor" strokeWidth="2"/>
-                                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2"/>
-                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
-                            </svg>
-                        </a>
-                        {/* YouTube */}
-                        <a href="https://www.youtube.com/@Sewaamfoundation" target="_blank" rel="noopener noreferrer" className="footer-social-icon footer-social-icon--yt" aria-label="YouTube">
-                            <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20">
-                                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.75 15.5v-7l6.25 3.5-6.25 3.5z"/>
-                            </svg>
-                        </a>
-                    </div>
+                    <Group gap={12} mt={16} wrap="wrap">
+                        {SOCIALS.map(({ href, label, icon }) => (
+                            <ActionIcon
+                                key={label}
+                                component="a"
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={label}
+                                size={48}
+                                radius="xl"
+                                variant="filled"
+                                color="forest"
+                                style={{
+                                    color: "#fff",
+                                    transition: "transform 0.18s, box-shadow 0.18s",
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.transform = "translateY(-4px)";
+                                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(45,122,31,0.35)";
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.transform = "translateY(0)";
+                                    e.currentTarget.style.boxShadow = "none";
+                                }}
+                            >
+                                {icon}
+                            </ActionIcon>
+                        ))}
+                    </Group>
                 </div>
 
                 {/* Quick Links Column */}
